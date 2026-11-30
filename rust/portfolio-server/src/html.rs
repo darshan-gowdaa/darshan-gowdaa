@@ -157,7 +157,7 @@ fn render_navbar(html: &mut String) {
         let active_attr = if is_first { "true" } else { "false" };
         let _ = write!(
             html,
-            r#"<button type="button" data-nav-target="{link}" data-active="{active_attr}" class="nav-link-btn group/navbtn {active_class}"><span class="absolute inset-0 rounded-full overflow-hidden pointer-events-none"><span class="absolute inset-0 bg-white/5 opacity-0 transition-opacity duration-300 group-hover/navbtn:opacity-100"></span></span><span class="relative z-10">{link}</span></button>"#
+            r#"<button type="button" data-nav-target="{link}" data-active="{active_attr}" class="nav-link-btn {active_class}"><span class="relative z-10">{link}</span></button>"#
         );
     }
     html.push_str(
@@ -252,8 +252,7 @@ fn render_hero(html: &mut String) {
           </div>
         </div>
         <p data-reveal="up" data-reveal-delay="180" data-reveal-once="true" class="text-center text-gray-300 text-base sm:text-lg md:text-xl max-w-2xl leading-relaxed font-light px-4">
-          Software developer &amp; data analytics student crafting responsive web, mobile, and desktop apps.
-          Detailed-oriented team player who lives for clean code and next-gen tech.
+          Detail-oriented full-stack developer and data analytics student crafting responsive web, mobile, and desktop apps with clean architecture and measurable performance.
         </p>
         <div data-reveal="up" data-reveal-delay="300" data-reveal-once="true" class="flex flex-col sm:flex-row items-center gap-4 w-auto">
           <button type="button" data-scroll-target="projects" data-cta-label="View My Work" aria-label="View My Work" class="relative group border mx-auto text-center rounded-full cursor-pointer inline-flex items-center justify-center transition-all duration-300 ease-out transform active:scale-95 bg-white hover:bg-gray-200 text-black border-transparent hover:border-white/50 px-10 py-3 w-56 sm:w-auto">
@@ -316,7 +315,7 @@ fn render_about(html: &mut String) {
                     Who I Am
                   </h3>
                   <p>
-                    I'm a <strong class="text-white font-semibold">Full-Stack Developer</strong> and <strong class="text-white font-semibold">Data Enthusiast</strong> currently pursuing an <strong class="text-gray-100">MSc in Data Analytics</strong> at Christ University, Bengaluru, after completing a BCA from St. Joseph's University, Bengaluru. With experience as a <strong class="text-white">Software Development Intern</strong> at WspacesAI Labs, the focus has been on improving system efficiency, enhancing user experience, and delivering features on time in a collaborative, fast-paced environment.
+                    I'm a <strong class="text-white font-semibold">Full-Stack Developer</strong> and <strong class="text-white font-semibold">Data Enthusiast</strong> currently pursuing an <strong class="text-gray-100">MSc in Data Analytics</strong> at Christ University, Bengaluru, after completing a BCA from St. Joseph's University, Bengaluru. As a <strong class="text-white">Software Development Intern</strong> at WspacesAI Labs, I focused on improving system efficiency, refining user experience, and shipping features on schedule in a fast-paced team.
                   </p>
                 </div>
                 <div>
@@ -325,10 +324,10 @@ fn render_about(html: &mut String) {
                     What I Do
                   </h3>
                   <p class="mb-4">
-                    I work primarily with the <strong class="text-white font-semibold">MERN stack</strong> and have built production-ready projects. I'm skilled in <strong class="text-white">Python libraries for Data Science, AI &amp; ML</strong>, and develop <strong class="text-gray-100">mobile apps using Android Studio &amp; React Native</strong>. My expertise includes <strong class="text-white">PowerBI and Python visualization</strong> for creating compelling data insights.
+                    I work primarily with the <strong class="text-white font-semibold">MERN stack</strong> on production web applications, build <strong class="text-white">Python pipelines for Data Science, AI &amp; ML</strong>, and develop <strong class="text-gray-100">mobile apps using Android Studio &amp; React Native</strong> alongside <strong class="text-white">PowerBI</strong> and Python data visualization.
                   </p>
                   <p>
-                    Proficient in MySQL, AWS, Docker, and mobile development, with a strong focus on performance optimization—cutting API calls by 60% and slashing report generation time by 65%. Outside coding, published research on deep learning frontiers, hold AWS Academy certifications (Cloud Foundations), and actively mentor junior students in web development concepts and open-source contributions.
+                    Experienced with MySQL, AWS, Docker, and mobile engineering, with a focus on performance—reducing redundant API calls by 60% and cutting report generation time by 65%. Outside engineering work, I have published deep learning research, earned AWS Academy Cloud Foundations certification, and mentor junior students in web development and open-source work.
                   </p>
                 </div>
               </div>
@@ -621,7 +620,7 @@ fn render_contact(html: &mut String, cfg: &RenderConfig<'_>) {
           <div data-reveal="left" class="contact-left">
             <h3 class="text-2xl md:text-3xl font-bold text-white mb-6 font-heading">Let's collaborate</h3>
             <p class="text-gray-400 leading-relaxed mb-12 text-base md:text-lg">
-              I'm currently looking for new opportunities. Whether you have a question or just want to say hi, I'll try my best to get back to you!
+              Currently open to full-stack engineering roles and data analytics collaborations. Send a message below or reach out by email.
             </p>
             <div class="space-y-8 mb-12">
 "#,

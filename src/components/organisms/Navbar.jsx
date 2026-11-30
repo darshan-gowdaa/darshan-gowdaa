@@ -209,11 +209,6 @@ const Navbar = ({ show }) => {
             />
           )}
           <span className="relative z-10">{link}</span>
-          {!isActive && !isMobile && (
-            <div className="absolute inset-0 rounded-full overflow-hidden pointer-events-none">
-              <div className="absolute inset-0 bg-white/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-            </div>
-          )}
         </button>
       );
     });
