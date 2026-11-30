@@ -167,7 +167,7 @@ fn render_navbar(html: &mut String) {
     </div>
 
     <div id="mobile-navbar" class="md:hidden fixed top-6 inset-x-0 flex justify-center z-50 pointer-events-none -translate-y-20 opacity-0 transition-all duration-500 ease-out">
-      <div id="mobile-nav-shell" class="pointer-events-auto rounded-3xl overflow-hidden nav-mobile-glass nav-mobile-base nav-mobile-closed relative">
+      <div id="mobile-nav-shell" class="pointer-events-auto rounded-3xl overflow-hidden nav-mobile-glass nav-mobile-base nav-mobile-closed relative z-50">
         <span class="absolute h-px opacity-100 inset-x-0 top-0 bg-gradient-to-r w-3/4 mx-auto from-transparent via-white/40 to-transparent pointer-events-none"></span>
         <span class="absolute h-px opacity-100 inset-x-0 bottom-0 bg-gradient-to-r w-3/4 mx-auto from-transparent via-white/40 to-transparent pointer-events-none"></span>
         <div class="absolute inset-0 pointer-events-none">
@@ -176,17 +176,22 @@ fn render_navbar(html: &mut String) {
         <button id="mobile-nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="relative w-full h-[40px] flex items-center justify-center cursor-pointer opacity-100" style="transition:opacity 0.25s ease-out;background:none;border:none">
           <span id="mobile-active-label" class="text-white text-sm font-medium tracking-wider uppercase drop-shadow-md px-6">Home</span>
         </button>
-        <div id="mobile-nav-drawer" class="absolute inset-0 w-full h-full opacity-0 pointer-events-none" style="transition:opacity 0.3s ease-out">
-          <div class="w-full h-full flex flex-col items-center justify-start pt-2 pb-4 space-y-1 relative">
-            <div id="mobile-nav-bubble" class="nav-mobile-bubble pointer-events-none" style="top:0;left:0;width:80%;height:0;opacity:0"></div>
+        <div id="mobile-nav-drawer" class="absolute top-0 left-0 w-full opacity-0 pointer-events-none" style="height:284px;transition:opacity 0.3s ease-out">
+          <div class="w-full h-full flex flex-col items-center justify-center py-3 space-y-1 relative z-0">
+            <div id="mobile-nav-bubble" class="nav-mobile-bubble pointer-events-none" style="top:0;left:10%;width:80%;height:0;opacity:0"></div>
 "#,
     );
     for (idx, link) in NAV_LINKS.iter().enumerate() {
         let is_first = idx == 0;
+        let active_class = if is_first {
+            "text-white"
+        } else {
+            "text-gray-300 hover:text-white"
+        };
         let active_attr = if is_first { "true" } else { "false" };
         let _ = write!(
             html,
-            r#"<button type="button" data-nav-target="{link}" data-active="{active_attr}" class="relative w-full py-1 text-base font-medium uppercase tracking-wider transition-colors duration-300 shrink-0 drop-shadow-md text-white" style="text-shadow:0 0 10px rgba(255,255,255,0.5),0 0 20px rgba(255,255,255,0.3)"><span class="relative z-10">{link}</span></button>"#
+            r#"<button type="button" data-nav-target="{link}" data-active="{active_attr}" class="relative w-full py-1 text-base font-medium uppercase tracking-wider transition-colors duration-300 shrink-0 drop-shadow-md {active_class}" style="text-shadow:0 0 10px rgba(255,255,255,0.5),0 0 20px rgba(255,255,255,0.3)"><span class="relative z-10">{link}</span></button>"#
         );
     }
     html.push_str(

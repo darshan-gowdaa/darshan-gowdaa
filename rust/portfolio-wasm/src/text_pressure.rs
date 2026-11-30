@@ -108,13 +108,27 @@ pub fn init() {
         on_fonts.forget();
     }
 
-    // Mouse / touch tracking
+    // Re-measure once hero entrance scale animation settles
+    {
+        let state_settle = Rc::clone(&state);
+        let cb = Closure::<dyn FnMut()>::once(move || {
+            measure_layout(&mut state_settle.borrow_mut());
+        });
+        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(
+            cb.as_ref().unchecked_ref(),
+            800,
+        );
+        cb.forget();
+    }
+
+    // Mouse / touch tracking (document coordinates so scroll never shifts pressure center)
     let state_mouse = Rc::clone(&state);
     let on_mouse = Closure::<dyn FnMut(MouseEvent)>::new(move |e: MouseEvent| {
+        let (sx, sy) = current_scroll();
         let mut s = state_mouse.borrow_mut();
         s.is_touch = false;
-        s.cursor_x = e.client_x() as f64;
-        s.cursor_y = e.client_y() as f64;
+        s.cursor_x = e.client_x() as f64 + sx;
+        s.cursor_y = e.client_y() as f64 + sy;
     });
     let _ = window.add_event_listener_with_callback("mousemove", on_mouse.as_ref().unchecked_ref());
     on_mouse.forget();
@@ -122,9 +136,10 @@ pub fn init() {
     let state_touch = Rc::clone(&state);
     let on_touch = Closure::<dyn FnMut(TouchEvent)>::new(move |e: TouchEvent| {
         if let Some(touch) = e.touches().get(0) {
+            let (sx, _) = current_scroll();
             let mut s = state_touch.borrow_mut();
             s.is_touch = true;
-            s.cursor_x = touch.client_x() as f64;
+            s.cursor_x = touch.client_x() as f64 + sx;
         }
     });
     let _ = window.add_event_listener_with_callback("touchmove", on_touch.as_ref().unchecked_ref());
@@ -195,6 +210,12 @@ pub fn init() {
     });
 }
 
+fn current_scroll() -> (f64, f64) {
+    web_sys::window()
+        .map(|w| (w.scroll_x().unwrap_or(0.0), w.scroll_y().unwrap_or(0.0)))
+        .unwrap_or((0.0, 0.0))
+}
+
 fn measure_layout(s: &mut PressureState) {
     let container_rect = s.container.get_bounding_client_rect();
     let count = (s.spans.len() as f64 / 2.0).max(1.0);
@@ -204,10 +225,11 @@ fn measure_layout(s: &mut PressureState) {
         .style()
         .set_property("font-size", &format!("{font_size}px"));
 
+    let (sx, sy) = current_scroll();
     let parent_rect = s.title.get_bounding_client_rect();
     s.title_rect = (
-        parent_rect.left(),
-        parent_rect.top(),
+        parent_rect.left() + sx,
+        parent_rect.top() + sy,
         parent_rect.width(),
         parent_rect.height(),
     );

@@ -50,6 +50,8 @@ impl SpringAxis {
 struct BubbleSpring {
     el: Option<HtmlElement>,
     initialized: bool,
+    /// When true, keeps CSS `left` and `width` (e.g. centered `left:10%;width:80%`) and only springs Y & height.
+    horizontal_auto: bool,
     x: SpringAxis,
     y: SpringAxis,
     w: SpringAxis,
@@ -88,11 +90,18 @@ impl BubbleSpring {
             return;
         };
         let s = el.style();
-        let _ = s.set_property(
-            "transform",
-            &format!("translate3d({:.2}px, {:.2}px, 0)", self.x.pos, self.y.pos),
-        );
-        let _ = s.set_property("width", &format!("{:.2}px", self.w.pos));
+        if self.horizontal_auto {
+            let _ = s.set_property(
+                "transform",
+                &format!("translate3d(0, {:.2}px, 0)", self.y.pos),
+            );
+        } else {
+            let _ = s.set_property(
+                "transform",
+                &format!("translate3d({:.2}px, {:.2}px, 0)", self.x.pos, self.y.pos),
+            );
+            let _ = s.set_property("width", &format!("{:.2}px", self.w.pos));
+        }
         let _ = s.set_property("height", &format!("{:.2}px", self.h.pos));
         if reveal {
             let _ = s.set_property("opacity", "1");
@@ -136,6 +145,7 @@ pub fn init() {
         },
         mobile_bubble: BubbleSpring {
             el: mobile_bubble_el,
+            horizontal_auto: true,
             ..Default::default()
         },
         last_ts: None,
@@ -264,11 +274,12 @@ pub fn init() {
             let mut s = s_tog.borrow_mut();
             s.mobile_open = !s.mobile_open;
             let active = s.active.clone();
+            // Apply open/closed shell classes BEFORE measuring button bounds.
+            sync_mobile_menu(&s);
             if s.mobile_open {
                 s.mobile_bubble.initialized = false;
                 update_bubble_targets(&mut s, &active);
             }
-            sync_mobile_menu(&s);
         });
         let _ =
             toggle.add_event_listener_with_callback("click", on_toggle.as_ref().unchecked_ref());
@@ -454,11 +465,10 @@ fn update_bubble_targets(s: &mut NavState, active: &str) {
         "#mobile-nav-drawer [data-nav-target=\"{active}\"]"
     )) {
         if let Ok(el) = btn.dyn_into::<HtmlElement>() {
-            let w = el.offset_width() as f64;
             let h = el.offset_height() as f64;
-            if w > 0.0 && h > 0.0 {
+            if h > 0.0 {
                 s.mobile_bubble
-                    .set_target((w * 0.1, el.offset_top() as f64, w * 0.8, h));
+                    .set_target((0.0, el.offset_top() as f64, 0.0, h));
             }
         }
     }
