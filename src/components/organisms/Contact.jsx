@@ -1,14 +1,18 @@
 'use client';
-import { sendGTMEvent } from "@next/third-parties/google";
 // src/components/organisms/Contact.jsx
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { FaMapMarkerAlt, FaEnvelope, FaGithub, FaLinkedin, FaPaperPlane, FaCheckCircle, FaExclamationCircle } from 'react-icons/fa';
-// removed emailjs static import
 import { NeonButton } from '../atoms/NeonButton';
+import {
+  trackFormStart,
+  trackFormSubmit,
+  trackSocialClick,
+  trackCustomEvent,
+} from '../../lib/analytics';
 
-const InputField = ({ label, name, type = "text", placeholder, value, onChange, isTextarea, required }) => {
+const InputField = ({ label, name, type = "text", placeholder, value, onChange, onFocus, isTextarea, required }) => {
   return (
     <div className="mb-6">
       <label htmlFor={name} className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
@@ -20,6 +24,7 @@ const InputField = ({ label, name, type = "text", placeholder, value, onChange, 
           name={name}
           value={value}
           onChange={onChange}
+          onFocus={onFocus}
           rows="4"
           placeholder={placeholder}
           className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white placeholder-gray-500 focus:outline-none focus:border-white/30 focus:bg-white/10 transition-all resize-none"
@@ -31,6 +36,7 @@ const InputField = ({ label, name, type = "text", placeholder, value, onChange, 
           name={name}
           value={value}
           onChange={onChange}
+          onFocus={onFocus}
           placeholder={placeholder}
           className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white placeholder-gray-500 focus:outline-none focus:border-white/30 focus:bg-white/10 transition-all"
         />
@@ -75,6 +81,14 @@ const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState(null);
+  const formStartedRef = useRef(false);
+
+  const handleInputFocus = () => {
+    if (!formStartedRef.current) {
+      formStartedRef.current = true;
+      trackFormStart('contact_form');
+    }
+  };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -110,6 +124,11 @@ const Contact = () => {
 
     const validationError = validateForm();
     if (validationError) {
+      trackFormSubmit({
+        formName: 'contact_form',
+        success: false,
+        errorMessage: validationError,
+      });
       showToast('error', validationError);
       return;
     }
@@ -132,10 +151,20 @@ const Contact = () => {
       const emailjs = (await import('@emailjs/browser')).default;
       await emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams, PUBLIC_KEY);
       showToast('success', 'Message sent successfully!');
-      try { sendGTMEvent({ event: 'form_submission', form_name: 'contact_form' }); } catch (_) {}
+      trackFormSubmit({
+        formName: 'contact_form',
+        success: true,
+        subject: formData.subject,
+      });
+      formStartedRef.current = false;
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (error) {
       if (process.env.NODE_ENV === 'development') console.error(error);
+      trackFormSubmit({
+        formName: 'contact_form',
+        success: false,
+        errorMessage: error?.text || error?.message || 'Email delivery failed',
+      });
       showToast('error', 'Failed to send message. Please try again later.');
     } finally {
       setIsSubmitting(false);
@@ -193,7 +222,13 @@ const Contact = () => {
                   <div>
                     <span className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">{item.label}</span>
                     {item.href ? (
-                      <a href={item.href} className="text-lg md:text-xl text-white hover:text-gray-300 transition-colors font-medium break-all">{item.value}</a>
+                      <a
+                        href={item.href}
+                        onClick={() => trackCustomEvent('email_contact_click', { event_category: 'contact', destination: item.value })}
+                        className="text-lg md:text-xl text-white hover:text-gray-300 transition-colors font-medium break-all"
+                      >
+                        {item.value}
+                      </a>
                     ) : (
                       <span className="text-lg md:text-xl text-white font-medium">{item.value}</span>
                     )}
@@ -205,18 +240,22 @@ const Contact = () => {
             <div className="border-t border-white/10 pt-10">
               <h4 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-6">Socials</h4>
               <div className="flex gap-4">
-                {socialLinks.map((item, idx) => (
-                  <a
-                    key={idx}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 hover:text-black hover:bg-white hover:border-white transition-all duration-300"
-                    aria-label={`Visit my ${item.icon.type.name.replace('Fa', '')} profile`}
-                  >
-                    {item.icon}
-                  </a>
-                ))}
+                {socialLinks.map((item, idx) => {
+                  const platform = idx === 0 ? 'GitHub' : 'LinkedIn';
+                  return (
+                    <a
+                      key={idx}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackSocialClick(platform, item.href)}
+                      className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 hover:text-black hover:bg-white hover:border-white transition-all duration-300"
+                      aria-label={`Visit my ${platform} profile`}
+                    >
+                      {item.icon}
+                    </a>
+                  );
+                })}
               </div>
             </div>
           </motion.div>
@@ -231,11 +270,41 @@ const Contact = () => {
           >
             <form onSubmit={handleSubmit}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <InputField label="Name" name="name" value={formData.name} onChange={handleChange} required />
-                <InputField label="Email" name="email" type="email" value={formData.email} onChange={handleChange} required />
+                <InputField
+                  label="Name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  onFocus={handleInputFocus}
+                  required
+                />
+                <InputField
+                  label="Email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  onFocus={handleInputFocus}
+                  required
+                />
               </div>
-              <InputField label="Subject" name="subject" value={formData.subject} onChange={handleChange} required />
-              <InputField label="Message" name="message" isTextarea value={formData.message} onChange={handleChange} required />
+              <InputField
+                label="Subject"
+                name="subject"
+                value={formData.subject}
+                onChange={handleChange}
+                onFocus={handleInputFocus}
+                required
+              />
+              <InputField
+                label="Message"
+                name="message"
+                isTextarea
+                value={formData.message}
+                onChange={handleChange}
+                onFocus={handleInputFocus}
+                required
+              />
 
               <NeonButton
                 type="submit"

@@ -4,6 +4,7 @@ import React, { memo, useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { FaGithub, FaExternalLinkAlt, FaPlay } from 'react-icons/fa';
 import { projects } from '../../data/projectsData';
+import { trackProjectInteraction, trackCustomEvent } from '../../lib/analytics';
 
 // Snappy spring — stiffness 260, mass 0.6 feels immediate
 const SPRING = { type: 'spring', stiffness: 260, damping: 24, mass: 0.6 };
@@ -37,8 +38,20 @@ const getVariants = (index, isMobile) => {
   return { hidden: { opacity: 0, y: 28 }, visible: { opacity: 1, y: 0 } };
 };
 
-const ActionLink = ({ href, icon: Icon, label, variant, isLiveLink }) => {
+const ActionLink = ({ href, icon: Icon, label, variant, isLiveLink, projectName, tags }) => {
   if (!href) return null;
+
+  const isCode = label === 'Code';
+  const actionType = isCode ? 'view_code' : (isLiveLink ? 'view_live' : 'view_demo');
+
+  const handleClick = () => {
+    trackProjectInteraction({
+      projectName,
+      actionType,
+      destinationUrl: href,
+      tags,
+    });
+  };
 
   if (variant === 'desktop') {
     return (
@@ -46,16 +59,16 @@ const ActionLink = ({ href, icon: Icon, label, variant, isLiveLink }) => {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={handleClick}
         className="p-3 rounded-full bg-white/10 text-white border border-white/20 backdrop-blur-md transition-all duration-300 hover:bg-white hover:text-black hover:scale-105 active:scale-95 cursor-pointer"
         title={label}
-        aria-label={label}
+        aria-label={`${label} for ${projectName}`}
       >
         <Icon size={isLiveLink ? 20 : 18} />
       </a>
     );
   }
 
-  const isCode = label === 'Code';
   const displayLabel = isCode ? 'Code' : (isLiveLink ? 'Live' : 'Demo');
   const iconSize = isCode ? 16 : (isLiveLink ? 14 : 12);
 
@@ -64,10 +77,11 @@ const ActionLink = ({ href, icon: Icon, label, variant, isLiveLink }) => {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={handleClick}
       className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border border-white/20 transition-all active:scale-95 ${
         isCode ? 'bg-white/10 text-white backdrop-blur-md active:bg-white/20' : 'bg-white/90 text-black active:bg-white'
       }`}
-      aria-label={label}
+      aria-label={`${label} for ${projectName}`}
     >
       <Icon size={iconSize} />
       <span>{displayLabel}</span>
@@ -132,15 +146,45 @@ const CardInner = ({ title, description, tags, image, githubLink, isVignette, ac
 
       {/* desktop actions */}
       <div className="absolute inset-0 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden md:flex items-center justify-center gap-4 bg-black/60 backdrop-blur-[2px]">
-        <ActionLink href={githubLink} icon={FaGithub} label="Code" variant="desktop" />
-        <ActionLink href={actionLink} icon={ActionIcon} label={actionLabel} variant="desktop" isLiveLink={isLiveLink} />
+        <ActionLink
+          href={githubLink}
+          icon={FaGithub}
+          label="Code"
+          variant="desktop"
+          projectName={title}
+          tags={tags}
+        />
+        <ActionLink
+          href={actionLink}
+          icon={ActionIcon}
+          label={actionLabel}
+          variant="desktop"
+          isLiveLink={isLiveLink}
+          projectName={title}
+          tags={tags}
+        />
       </div>
 
       {/* mobile actions */}
       {(githubLink || actionLink) && (
         <div className="absolute bottom-0 left-0 right-0 z-20 md:hidden flex items-center justify-center gap-3 p-4 pt-12 bg-gradient-to-t from-black via-black/70 to-transparent">
-          <ActionLink href={githubLink} icon={FaGithub} label="Code" variant="mobile" />
-          <ActionLink href={actionLink} icon={ActionIcon} label={actionLabel} variant="mobile" isLiveLink={isLiveLink} />
+          <ActionLink
+            href={githubLink}
+            icon={FaGithub}
+            label="Code"
+            variant="mobile"
+            projectName={title}
+            tags={tags}
+          />
+          <ActionLink
+            href={actionLink}
+            icon={ActionIcon}
+            label={actionLabel}
+            variant="mobile"
+            isLiveLink={isLiveLink}
+            projectName={title}
+            tags={tags}
+          />
         </div>
       )}
     </div>
@@ -149,7 +193,13 @@ const CardInner = ({ title, description, tags, image, githubLink, isVignette, ac
     <div className="p-6 md:p-8 flex flex-col flex-grow">
       <div className="flex flex-wrap gap-2 mb-4">
         {tags.map((tag, i) => (
-          <span key={i} className="glass-element text-[10px] uppercase tracking-wider font-bold px-3 py-1 rounded-full text-gray-300">{tag}</span>
+          <span
+            key={i}
+            onClick={() => trackCustomEvent('project_tag_click', { event_category: 'projects', event_label: tag, tag_name: tag })}
+            className="glass-element text-[10px] uppercase tracking-wider font-bold px-3 py-1 rounded-full text-gray-300 cursor-pointer hover:text-white hover:border-white/30 transition-colors"
+          >
+            {tag}
+          </span>
         ))}
       </div>
 

@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import LogoLoop from '../molecules/LogoLoop';
 import { allSkills } from '../../data/skillsData';
+import { trackCustomEvent } from '../../lib/analytics';
 
 // Fast tween — 0.4s feels instant but still polished
 const TWEEN = { duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] };
@@ -29,6 +30,15 @@ const Skills = () => {
       href={item.href}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() =>
+        trackCustomEvent('skill_click', {
+          event_category: 'skills',
+          event_label: item.title,
+          skill_name: item.title,
+          destination_url: item.href,
+          outbound: true,
+        })
+      }
       className="flex flex-col items-center justify-center gap-4 group/skill p-4 no-underline"
       aria-label={`Learn more about ${item.title}`}
     >

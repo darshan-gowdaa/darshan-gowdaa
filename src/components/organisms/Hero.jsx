@@ -7,6 +7,7 @@ import { NeonButton } from '../atoms/NeonButton';
 import TextPressure from '../atoms/TextPressure';
 import LightRays from '../atoms/LightRays';
 import { useLenis } from '../../lib/SmoothScrollProvider';
+import { trackCTAClick, trackSocialClick, trackCustomEvent } from '../../lib/analytics';
 
 const Hero = ({ onComplete }) => {
   const containerRef = useRef(null);
@@ -65,7 +66,10 @@ const Hero = ({ onComplete }) => {
       {/* Scroll to Top Button */}
       {showScrollButton && (
         <button
-          onClick={scrollToTop}
+          onClick={() => {
+            trackCustomEvent('scroll_to_top', { event_category: 'navigation' });
+            scrollToTop();
+          }}
           className="fixed bottom-8 right-6 z-50 p-3 rounded-full glass-element glass-base text-gray-300 hover:text-white transition-all duration-300 flex items-center justify-center group shadow-[0_8px_20px_rgba(0,0,0,0.6)]"
           aria-label="Scroll to top"
         >
@@ -144,7 +148,10 @@ const Hero = ({ onComplete }) => {
             className="flex flex-col sm:flex-row items-center gap-4 w-auto"
           >
             <NeonButton
-              onClick={() => scrollToSection('#projects')}
+              onClick={() => {
+                trackCTAClick('View My Work', '#projects', 'hero');
+                scrollToSection('#projects');
+              }}
               variant="solid"
               size="lg"
               className="w-56 sm:w-auto"
@@ -157,7 +164,10 @@ const Hero = ({ onComplete }) => {
             </NeonButton>
 
             <NeonButton
-              onClick={() => scrollToSection('#contact')}
+              onClick={() => {
+                trackCTAClick('Contact Me', '#contact', 'hero');
+                scrollToSection('#contact');
+              }}
               variant="default"
               size="lg"
               className="w-56 sm:w-auto"
@@ -178,6 +188,7 @@ const Hero = ({ onComplete }) => {
                 href={href}
                 target={external ? "_blank" : undefined}
                 rel={external ? "noopener noreferrer" : undefined}
+                onClick={() => trackSocialClick(label, href)}
                 className="p-3 group block"
                 aria-label={label}
               >

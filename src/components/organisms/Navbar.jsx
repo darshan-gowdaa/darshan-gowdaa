@@ -3,6 +3,7 @@
 import React, { memo, useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLenis } from '../../lib/SmoothScrollProvider';
+import { trackNavClick } from '../../lib/analytics';
 
 // site sections
 const links = ['Home', 'About', 'Skills', 'Experience', 'Projects', 'Certifications', 'Contact'];
@@ -152,6 +153,7 @@ const Navbar = ({ show }) => {
 
   // scroll to section
   const scrollToSection = (sectionId) => {
+    trackNavClick(sectionId);
     isScrolling.current = true;
 
     // Ensure lenis is running before scrolling

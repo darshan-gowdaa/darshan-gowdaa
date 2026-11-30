@@ -2,6 +2,7 @@
 import { useRef, memo } from 'react';
 import { motion } from 'motion/react';
 import { timelineItems } from '../../data/experienceData';
+import { trackCertificateView } from '../../lib/analytics';
 
 // Snappy spring — fires fast, no slug
 const SPRING = { type: 'spring', stiffness: 260, damping: 24, mass: 0.6 };
@@ -44,6 +45,7 @@ const TimelineContent = memo(({ title, organization, period, description, certif
             href={certificateLink}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackCertificateView({ title, issuer: organization, credentialUrl: certificateLink })}
             className="text-xs text-gray-400 hover:text-white transition-colors underline underline-offset-4"
             aria-label={`View certificate for ${title} at ${organization}`}
           >

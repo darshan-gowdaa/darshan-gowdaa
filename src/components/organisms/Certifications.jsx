@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import { SiInfosys } from 'react-icons/si';
 import { FaAws } from 'react-icons/fa';
 import { NeonButton } from '../atoms/NeonButton';
+import { trackCertificateView } from '../../lib/analytics';
 
 // Snappy spring
 const SPRING = { type: 'spring', stiffness: 260, damping: 24, mass: 0.6 };
@@ -43,6 +44,7 @@ const CertificationCard = ({ title, issuer, description, link, icon, index }) =>
             href={link}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackCertificateView({ title, issuer, credentialUrl: link })}
             variant="default"
             className="w-full"
             aria-label={`View certification for ${title}`}
