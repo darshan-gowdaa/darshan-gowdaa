@@ -193,7 +193,7 @@ fn render_navbar(html: &mut String) {
         <div class="absolute inset-0 pointer-events-none">
           <div class="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent opacity-30"></div>
         </div>
-        <button id="mobile-nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="relative w-full h-[40px] flex items-center justify-center cursor-pointer opacity-100" style="transition:opacity 0.25s ease-out;background:none;border:none">
+        <button id="mobile-nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="relative w-full h-[40px] flex items-center justify-center cursor-pointer" style="transition:opacity 0.25s ease-out;background:none;border:none">
           <span id="mobile-active-label" class="text-white text-sm font-medium tracking-wider uppercase drop-shadow-md px-6">Home</span>
         </button>
         <div id="mobile-nav-drawer" class="absolute top-0 left-0 w-full opacity-0 pointer-events-none" style="height:284px;transition:opacity 0.3s ease-out">
