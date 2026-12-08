@@ -447,32 +447,40 @@ fn update_bubble_targets(s: &mut NavState, active: &str) {
     let Some(doc) = web_sys::window().and_then(|w| w.document()) else {
         return;
     };
-    if let Ok(Some(btn)) =
-        doc.query_selector(&format!("#desktop-navbar [data-nav-target=\"{active}\"]"))
-    {
-        if let Ok(el) = btn.dyn_into::<HtmlElement>() {
+    let desktop = doc
+        .query_selector(&format!("#desktop-navbar [data-nav-target=\"{active}\"]"))
+        .ok()
+        .flatten()
+        .and_then(|btn| btn.dyn_into::<HtmlElement>().ok())
+        .and_then(|el| {
             let w = el.offset_width() as f64;
             let h = el.offset_height() as f64;
             if w > 0.0 && h > 0.0 {
-                s.desktop_bubble.set_target((
-                    el.offset_left() as f64,
-                    el.offset_top() as f64,
-                    w,
-                    h,
-                ));
+                Some((el.offset_left() as f64, el.offset_top() as f64, w, h))
+            } else {
+                None
             }
-        }
-    }
-    if let Ok(Some(btn)) = doc.query_selector(&format!(
-        "#mobile-nav-drawer [data-nav-target=\"{active}\"]"
-    )) {
-        if let Ok(el) = btn.dyn_into::<HtmlElement>() {
+        });
+    let mobile = doc
+        .query_selector(&format!(
+            "#mobile-nav-drawer [data-nav-target=\"{active}\"]"
+        ))
+        .ok()
+        .flatten()
+        .and_then(|btn| btn.dyn_into::<HtmlElement>().ok())
+        .and_then(|el| {
             let h = el.offset_height() as f64;
             if h > 0.0 {
-                s.mobile_bubble
-                    .set_target((0.0, el.offset_top() as f64, 0.0, h));
+                Some((0.0, el.offset_top() as f64, 0.0, h))
+            } else {
+                None
             }
-        }
+        });
+    if let Some(rect) = desktop {
+        s.desktop_bubble.set_target(rect);
+    }
+    if let Some(rect) = mobile {
+        s.mobile_bubble.set_target(rect);
     }
 }
 

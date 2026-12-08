@@ -72,9 +72,8 @@ pub fn render_portfolio_page(cfg: &RenderConfig<'_>) -> String {
   <meta name="twitter:description" content="Full-Stack Developer &amp; Data Analytics Student. MERN stack expert building scalable web applications." />
   <meta name="twitter:image" content="{site_url}/og-image.avif" />
   <meta name="twitter:creator" content="@DarshanG_S" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap" />
+  <style>{fonts_css}</style>
+  <link rel="preload" href="/assets/robotoflex-179082b25111.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="dns-prefetch" href="https://github.com" />
   <link rel="dns-prefetch" href="https://www.linkedin.com" />
   <link rel="dns-prefetch" href="https://drive.google.com" />
@@ -105,6 +104,7 @@ pub fn render_portfolio_page(cfg: &RenderConfig<'_>) -> String {
         site_url = escape_html(cfg.site_url),
         ga_id = escape_html(cfg.ga_id),
         gtm_id = escape_html(cfg.gtm_id),
+        fonts_css = crate::assets::FONTS_CSS,
     );
 
     render_svg_sprite(&mut html);
@@ -320,7 +320,7 @@ fn render_about(html: &mut String) {
               <figure id="tilted-card" class="relative w-full h-full [perspective:800px] flex flex-col items-center justify-center touch-none">
                 <div id="tilted-card-inner" class="relative [transform-style:preserve-3d] transition-transform duration-200 ease-out w-[280px] h-[280px] md:w-[400px] md:h-[400px]">
                   <div id="tilted-card-glow" class="absolute inset-0 rounded-full blur-2xl opacity-70 transition-all duration-300 -z-10 will-change-transform" style="background:conic-gradient(from 0deg, transparent, white, transparent 30%);animation:spin-slow 4s linear infinite"></div>
-                  <img src="/assets/profile-picture.avif" alt="Darshan Gowda G S" loading="lazy" decoding="async" class="w-full h-full object-cover rounded-full will-change-transform [transform:translateZ(0)]" />
+                  <img src="/assets/profile-picture.avif" srcset="/assets/profile-560.avif 560w, /assets/profile-800.avif 800w, /assets/profile-picture.avif 1254w" sizes="(min-width: 768px) 400px, 280px" alt="Darshan Gowda G S" loading="lazy" decoding="async" class="w-full h-full object-cover rounded-full will-change-transform [transform:translateZ(0)]" />
                 </div>
               </figure>
             </div>

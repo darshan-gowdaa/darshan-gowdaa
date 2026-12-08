@@ -206,10 +206,18 @@ async fn og_image_handler() -> impl IntoResponse {
 }
 
 async fn asset_handler(Path(name): Path<String>) -> Response {
-    match assets::lookup_image_asset(&name) {
-        Some(bytes) => (
+    let asset = assets::lookup_image_asset(&name)
+        .map(|bytes| (bytes, "image/avif"))
+        .or_else(|| {
+            assets::FONT_ASSETS
+                .iter()
+                .find(|(font, _)| *font == name)
+                .map(|(_, bytes)| (*bytes, "font/woff2"))
+        });
+    match asset {
+        Some((bytes, content_type)) => (
             [
-                (header::CONTENT_TYPE, "image/avif"),
+                (header::CONTENT_TYPE, content_type),
                 (header::CACHE_CONTROL, "public, max-age=31536000, immutable"),
             ],
             bytes,
@@ -345,7 +353,7 @@ pub fn export_vercel_output(state: &AppState, out_dir: &std::path::Path) -> std:
         fs::write(static_dir.join("profile-picture.avif"), profile_bytes)?;
     }
 
-    for (name, bytes) in assets::IMAGE_ASSETS {
+    for (name, bytes) in assets::IMAGE_ASSETS.iter().chain(assets::FONT_ASSETS) {
         fs::write(assets_dir.join(name), bytes)?;
     }
     fs::write(pkg_dir.join("portfolio_wasm.js"), assets::WASM_JS)?;
@@ -447,6 +455,8 @@ mod tests {
             "/og-image.avif",
             "/profile-picture.avif",
             "/assets/profile-picture.avif",
+            "/assets/profile-560.avif",
+            "/assets/profile-800.avif",
             "/pkg/portfolio_wasm.js",
             "/pkg/portfolio_wasm_bg.wasm",
         ] {
@@ -455,6 +465,28 @@ mod tests {
                 .await
                 .unwrap();
             assert_eq!(res.status(), StatusCode::OK, "route failed: {uri}");
+        }
+    }
+
+    #[tokio::test]
+    async fn every_local_font_is_served_with_woff2_content_type() {
+        for (name, bytes) in assets::FONT_ASSETS {
+            assert!(assets::FONTS_CSS.contains(&format!("/assets/{name}")));
+            let res = test_app()
+                .oneshot(
+                    Request::builder()
+                        .uri(format!("/assets/{name}"))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(res.status(), StatusCode::OK);
+            assert_eq!(res.headers()[header::CONTENT_TYPE], "font/woff2");
+            assert_eq!(
+                res.into_body().collect().await.unwrap().to_bytes().as_ref(),
+                *bytes
+            );
         }
     }
 
@@ -482,6 +514,9 @@ mod tests {
         assert!(dir.join("static/index.html").is_file());
         assert!(dir.join("static/styles.css").is_file());
         assert!(dir.join("static/pkg/portfolio_wasm_bg.wasm").is_file());
+        for (name, _) in assets::FONT_ASSETS {
+            assert!(dir.join("static/assets").join(name).is_file());
+        }
         assert!(dir.join("static/profile-picture.avif").is_file());
         assert!(dir
             .join("static/assets/MeetMaxxing-thumbnail.avif")

@@ -2,10 +2,19 @@ pub const FAVICON_AVIF: &[u8] = include_bytes!("../../../nextjs/public/favicon.a
 pub const OG_IMAGE_AVIF: &[u8] = include_bytes!("../../../nextjs/public/og-image.avif");
 pub const LLMS_TXT: &str = include_str!("../../../nextjs/public/llms.txt");
 pub const STYLES_CSS: &str = include_str!("../assets/styles.css");
+pub const FONTS_CSS: &str = include_str!("../assets/fonts/fonts.css");
 pub const WASM_JS: &str = include_str!("../assets/pkg/portfolio_wasm.js");
 pub const WASM_BG: &[u8] = include_bytes!("../assets/pkg/portfolio_wasm_bg.wasm");
 
 pub const IMAGE_ASSETS: &[(&str, &[u8])] = &[
+    (
+        "profile-560.avif",
+        include_bytes!("../assets/profile-560.avif"),
+    ),
+    (
+        "profile-800.avif",
+        include_bytes!("../assets/profile-800.avif"),
+    ),
     (
         "MeetMaxxing-thumbnail.avif",
         include_bytes!("../../../nextjs/src/assets/MeetMaxxing-thumbnail.avif"),
@@ -53,6 +62,61 @@ pub const IMAGE_ASSETS: &[(&str, &[u8])] = &[
     (
         "zapier-clone-thumbnail.avif",
         include_bytes!("../../../nextjs/src/assets/zapier-clone-thumbnail.avif"),
+    ),
+];
+
+pub const FONT_ASSETS: &[(&str, &[u8])] = &[
+    (
+        "outfit-836b5877f089.woff2",
+        include_bytes!("../assets/fonts/outfit-836b5877f089.woff2"),
+    ),
+    (
+        "outfit-a98bd92496b6.woff2",
+        include_bytes!("../assets/fonts/outfit-a98bd92496b6.woff2"),
+    ),
+    (
+        "raleway-15df53a1ea45.woff2",
+        include_bytes!("../assets/fonts/raleway-15df53a1ea45.woff2"),
+    ),
+    (
+        "raleway-86ab9a32bd52.woff2",
+        include_bytes!("../assets/fonts/raleway-86ab9a32bd52.woff2"),
+    ),
+    (
+        "raleway-425ba9eeb861.woff2",
+        include_bytes!("../assets/fonts/raleway-425ba9eeb861.woff2"),
+    ),
+    (
+        "raleway-341ec48fcf28.woff2",
+        include_bytes!("../assets/fonts/raleway-341ec48fcf28.woff2"),
+    ),
+    (
+        "raleway-0f528fb740c6.woff2",
+        include_bytes!("../assets/fonts/raleway-0f528fb740c6.woff2"),
+    ),
+    (
+        "robotoflex-9f4cb5202caf.woff2",
+        include_bytes!("../assets/fonts/robotoflex-9f4cb5202caf.woff2"),
+    ),
+    (
+        "robotoflex-b84f4d0af99c.woff2",
+        include_bytes!("../assets/fonts/robotoflex-b84f4d0af99c.woff2"),
+    ),
+    (
+        "robotoflex-179082b25111.woff2",
+        include_bytes!("../assets/fonts/robotoflex-179082b25111.woff2"),
+    ),
+    (
+        "robotoflex-edca93b2cdc5.woff2",
+        include_bytes!("../assets/fonts/robotoflex-edca93b2cdc5.woff2"),
+    ),
+    (
+        "robotoflex-a99c30301993.woff2",
+        include_bytes!("../assets/fonts/robotoflex-a99c30301993.woff2"),
+    ),
+    (
+        "robotoflex-ac8878fc4316.woff2",
+        include_bytes!("../assets/fonts/robotoflex-ac8878fc4316.woff2"),
     ),
 ];
 

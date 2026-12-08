@@ -29,6 +29,7 @@ struct PressureState {
     visible: bool,
     title_rect: (f64, f64, f64, f64),
     last_timestamp: Option<f64>,
+    font_size: Option<f64>,
 }
 
 pub fn init() {
@@ -88,6 +89,7 @@ pub fn init() {
         visible: true,
         title_rect: (0.0, 0.0, 1.0, 1.0),
         last_timestamp: None,
+        font_size: None,
     }));
 
     measure_layout(&mut state.borrow_mut());
@@ -222,10 +224,13 @@ fn measure_layout(s: &mut PressureState) {
     let container_rect = s.container.get_bounding_client_rect();
     let count = (s.spans.len() as f64 / 2.0).max(1.0);
     let font_size = (container_rect.width() / count).max(24.0);
-    let _ = s
-        .title
-        .style()
-        .set_property("font-size", &format!("{font_size}px"));
+    if s.font_size != Some(font_size) {
+        let _ = s
+            .title
+            .style()
+            .set_property("font-size", &format!("{font_size}px"));
+        s.font_size = Some(font_size);
+    }
 
     let (sx, sy) = crate::current_scroll();
     let parent_rect = s.title.get_bounding_client_rect();
