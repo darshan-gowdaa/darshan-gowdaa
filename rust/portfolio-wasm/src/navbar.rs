@@ -509,6 +509,9 @@ fn sync_active_section(active: &str) {
     if let Some(label) = doc.get_element_by_id("mobile-active-label") {
         label.set_text_content(Some(active));
     }
+    if let Some(toggle) = doc.get_element_by_id("mobile-nav-toggle") {
+        let _ = toggle.set_attribute("aria-label", &format!("{active} navigation menu"));
+    }
 
     if let Ok(buttons) = doc.query_selector_all("[data-nav-target]") {
         for i in 0..buttons.length() {
@@ -574,11 +577,13 @@ fn sync_mobile_menu(s: &NavState) {
     }
     if let Some(drawer) = doc.get_element_by_id("mobile-nav-drawer") {
         if s.mobile_open {
+            let _ = drawer.remove_attribute("inert");
             let _ = drawer
                 .class_list()
                 .remove_2("opacity-0", "pointer-events-none");
             let _ = drawer.class_list().add_1("opacity-100");
         } else {
+            let _ = drawer.set_attribute("inert", "");
             let _ = drawer
                 .class_list()
                 .add_2("opacity-0", "pointer-events-none");

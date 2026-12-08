@@ -1,0 +1,73 @@
+name: Site monitoring
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+    - cron: '23 2 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  statuses: read
+jobs:
+  availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check site and profile graphics
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --max-time 30 https://www.darshan-gowdaa.tech/ -o /tmp/portfolio-home.html
+          grep -q 'DARSHAN' /tmp/portfolio-home.html
+          for image in stats.svg top-langs.svg pacman-contribution-graph.svg pacman-contribution-graph-dark.svg; do
+            curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --max-time 30 "https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/output/$image" -o /tmp/portfolio-graphic.svg
+            grep -q '<svg' /tmp/portfolio-graphic.svg
+          done
+      - name: Check latest production deployment status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          state=$(gh api "repos/$GH_REPO/commits/main/status" --jq '[.statuses[] | select(.context == "Vercel")][0].state // "missing"')
+          echo "Latest Vercel status: $state"
+          case "$state" in failure|error) exit 1 ;; esac
+  lighthouse:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '23 2 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Record mobile Lighthouse report
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: https://www.darshan-gowdaa.tech/
+          runs: 3
+          uploadArtifacts: true
+          artifactName: lighthouse-mobile
+      - uses: actions/checkout@v4
+      - run: rm -rf .lighthouseci
+      - name: Record desktop Lighthouse report
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: https://www.darshan-gowdaa.tech/
+          runs: 3
+          configPath: ./qa/lighthouserc-desktop.json
+          uploadArtifacts: true
+          artifactName: lighthouse-desktop
+  dependency-audit:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '23 2 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: nextjs
+      - run: npm audit --audit-level=high
+        working-directory: qa
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit
+        working-directory: rust

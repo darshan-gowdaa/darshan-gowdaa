@@ -9,20 +9,56 @@ preserved in `nextjs/`. Rust embeds the shared images from `nextjs/public/` and
 Run `cargo test --workspace --locked` from `rust/`. Run the local server with
 `cargo run --release -p portfolio-server` from the same directory.
 
-After editing `rust/portfolio-wasm`, regenerate the browser bundle before
-committing. Install the `wasm32-unknown-unknown` target and the `wasm-bindgen`
-CLI matching the version in `rust/Cargo.lock`, then run from `rust/`:
+After changing the WASM or shared core code, regenerate the browser bundle.
+Install the `wasm32-unknown-unknown` target and the `wasm-bindgen` CLI matching
+the version in `rust/Cargo.lock`, then run from the repository root (use Git
+Bash on Windows):
 
 ```sh
-cargo build --release --locked -p portfolio-wasm --target wasm32-unknown-unknown
-wasm-bindgen target/wasm32-unknown-unknown/release/portfolio_wasm.wasm --target web --out-dir portfolio-server/assets/pkg --out-name portfolio_wasm --no-typescript
+sh scripts/wasm.sh
+node scripts/check-wasm.cjs
 ```
 
 Vercel builds the Rust server and exports static HTML and the committed WASM
 bundle via `scripts/build-rust-vercel.sh`. Its EmailJS variables can use the
 existing `VITE_EMAILJS_*` names or the `NEXT_PUBLIC_EMAILJS_*` names. A Git
 deployment uses the committed files, so the bundle must be regenerated when
-the WASM source changes.
+the WASM source changes. The fingerprint check also detects changes to shared
+core code, the lockfile, or the generated bundle. It detects stale files but
+does not independently prove that a bundle was built from those sources.
+
+## Browser checks
+
+Build the release server, then run:
+
+```sh
+cd qa
+npm ci
+npx playwright install chromium
+npm test
+```
+
+The tests use a local server and mock contact requests; they do not send email.
+They cover desktop and mobile layout, the mobile menu, accessibility rules,
+and contact success and failure. Run them after changing website behavior.
+
+## Automation and monitoring
+
+GitHub Actions checks Rust, the preserved Next.js build, the WASM fingerprint,
+and browser behavior on pushes and pull requests. Scheduled checks test site
+availability and the generated profile graphics every six hours. Weekly jobs
+save mobile and desktop Lighthouse reports as workflow artifacts and audit
+dependencies. Dependabot proposes dependency updates separately.
+
+These checks are not a real-time uptime service. Failed scheduled runs appear
+in GitHub Actions; ensure GitHub Actions failure notifications are enabled in
+your GitHub notification settings. Check the Vercel deployment dashboard for
+build failures. Production form delivery still requires a real end-to-end
+email test, because automated browser checks mock the email service.
+
+The live Rust site uses `rust/portfolio-core/src/data.rs` for its portfolio
+content. The retained Next.js application has its own data files; update both
+when keeping the legacy site in sync.
 
 ## Next.js
 

@@ -193,10 +193,10 @@ fn render_navbar(html: &mut String) {
         <div class="absolute inset-0 pointer-events-none">
           <div class="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent opacity-30"></div>
         </div>
-        <button id="mobile-nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="relative w-full h-[40px] flex items-center justify-center cursor-pointer" style="transition:opacity 0.25s ease-out;background:none;border:none">
+        <button id="mobile-nav-toggle" type="button" aria-label="Home navigation menu" aria-expanded="false" class="relative w-full h-[40px] flex items-center justify-center cursor-pointer" style="transition:opacity 0.25s ease-out;background:none;border:none">
           <span id="mobile-active-label" class="text-white text-sm font-medium tracking-wider uppercase drop-shadow-md px-6">Home</span>
         </button>
-        <div id="mobile-nav-drawer" class="absolute top-0 left-0 w-full opacity-0 pointer-events-none" style="height:284px;transition:opacity 0.3s ease-out">
+        <div id="mobile-nav-drawer" inert class="absolute top-0 left-0 w-full opacity-0 pointer-events-none" style="height:284px;transition:opacity 0.3s ease-out">
           <div class="w-full h-full flex flex-col items-center justify-center py-3 space-y-1 relative z-0">
             <div id="mobile-nav-bubble" class="nav-mobile-bubble pointer-events-none" style="top:0;left:10%;width:80%;height:0;opacity:0"></div>
 "#,
@@ -383,6 +383,7 @@ fn render_skills(html: &mut String) {
             ""
         };
         let aria_hidden = if copy_idx > 0 { "true" } else { "false" };
+        let tab_index = if copy_idx > 0 { " tabindex=\"-1\"" } else { "" };
         let _ = write!(
             html,
             r#"<ul{id_attr} class="flex items-center" role="list" aria-hidden="{aria_hidden}">"#
@@ -392,7 +393,7 @@ fn render_skills(html: &mut String) {
             let _ = write!(
                 html,
                 r#"<li class="flex-none mr-[40px]" role="listitem">
-                  <a href="{href}" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center gap-4 group/skill p-4 no-underline" aria-label="Learn more about {title}">
+                  <a href="{href}"{tab_index} target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center gap-4 group/skill p-4 no-underline" aria-label="Learn more about {title}">
                     <div class="w-24 h-24 md:w-32 md:h-32 rounded-3xl flex items-center justify-center transition-all duration-300 bg-white/5 border border-white/10 group-hover/skill:border-white/40 group-hover/skill:bg-white/10">
                       <div class="text-gray-400 group-hover/skill:text-white transition-colors duration-300">{svg}</div>
                     </div>
@@ -628,7 +629,7 @@ fn render_contact(html: &mut String, cfg: &RenderConfig<'_>) {
         r#"
     <section id="contact" class="py-24 relative overflow-hidden section-lazy">
       <div class="fixed top-24 left-1/2 -translate-x-1/2 z-[100] w-full max-w-sm px-4 pointer-events-none">
-        <div id="contact-toast" class="pointer-events-none flex items-center gap-3 p-4 rounded-xl border backdrop-blur-xl shadow-2xl opacity-0 -translate-y-4 transition-all duration-300">
+        <div id="contact-toast" role="status" aria-live="polite" class="pointer-events-none flex items-center gap-3 p-4 rounded-xl border backdrop-blur-xl shadow-2xl opacity-0 -translate-y-4 transition-all duration-300">
           <span id="contact-toast-message" class="font-medium text-sm"></span>
         </div>
       </div>
