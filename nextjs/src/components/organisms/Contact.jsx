@@ -47,7 +47,8 @@ const InputField = ({ label, name, type = "text", placeholder, value, onChange, 
 
 const ToastMessage = React.forwardRef(function ToastMessage({ toast }, ref) {
   const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
+  // The portal needs document.body, which is only available after hydration.
+  useEffect(() => { setMounted(true); }, []); // eslint-disable-line react-hooks/set-state-in-effect
   if (!mounted) return null;
   return createPortal(
     <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[100] w-full max-w-sm px-4 pointer-events-none">

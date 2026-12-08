@@ -46,9 +46,41 @@ pub fn text_pressure_attr(distance: f64, max_dist: f64, min_val: f64, max_val: f
     min_val.max(val + min_val)
 }
 
+/// Exponential smoothing with a time constant in seconds.
+pub fn smooth_step(value: f64, target: f64, dt: f64, time_constant: f64) -> f64 {
+    value + (target - value) * (1.0 - (-dt.max(0.0) / time_constant).exp())
+}
+
+/// Advances a critically damped spring by `dt` seconds.
+pub fn spring_step(value: f64, velocity: f64, target: f64, frequency: f64, dt: f64) -> (f64, f64) {
+    let displacement = value - target;
+    let elapsed = dt.max(0.0);
+    let decay = (-frequency * elapsed).exp();
+    let impulse = (velocity + frequency * displacement) * elapsed;
+    (
+        target + (displacement + impulse) * decay,
+        (velocity - frequency * impulse) * decay,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn motion_is_frame_rate_independent_and_settles_without_overshoot() {
+        let mut slow = (0.0, 0.0);
+        let mut fast = slow;
+        for _ in 0..30 {
+            slow = spring_step(slow.0, slow.1, 1.0, 16.0, 1.0 / 30.0);
+        }
+        for _ in 0..120 {
+            fast = spring_step(fast.0, fast.1, 1.0, 16.0, 1.0 / 120.0);
+        }
+        assert!((slow.0 - fast.0).abs() < 1e-10);
+        assert!(slow.0 <= 1.0 && slow.0 > 0.999);
+        assert!((smooth_step(0.0, 1.0, 0.08, 0.08) - (1.0 - (-1.0_f64).exp())).abs() < 1e-10);
+    }
 
     #[test]
     fn parses_hex_colors_and_fallback() {

@@ -11,7 +11,6 @@ use axum::{
     routing::{get, post},
     Json, Router,
 };
-use chrono::Utc;
 use portfolio_core::{
     robots_txt, sitemap_xml, validate_contact_form, ContactFormInput, DEFAULT_GA_ID,
     DEFAULT_GOOGLE_VERIFICATION, DEFAULT_GTM_ID, DEFAULT_SITE_URL, SECURITY_HEADERS,
@@ -19,6 +18,7 @@ use portfolio_core::{
 use serde::Serialize;
 use serde_json::json;
 use std::sync::Arc;
+use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 use tower_http::compression::CompressionLayer;
 
 #[derive(Clone)]
@@ -63,9 +63,63 @@ struct ContactApiResponse {
     message: String,
 }
 
+fn now_iso() -> String {
+    OffsetDateTime::now_utc()
+        .format(&Rfc3339)
+        .expect("current UTC timestamp is RFC 3339 compatible")
+}
+
+struct HomeTemplate {
+    prefix: Box<str>,
+    suffix: Box<str>,
+}
+
+impl HomeTemplate {
+    fn new(state: &AppState) -> Self {
+        const MARKER: &str = "__PORTFOLIO_MODIFIED_TIMESTAMP__";
+        let cfg = html::RenderConfig {
+            site_url: &state.site_url,
+            gtm_id: &state.gtm_id,
+            ga_id: &state.ga_id,
+            google_verification: &state.google_verification,
+            emailjs_service_id: state.emailjs_service_id.as_deref(),
+            emailjs_template_id: state.emailjs_template_id.as_deref(),
+            emailjs_public_key: state.emailjs_public_key.as_deref(),
+            date_modified_iso: MARKER,
+        };
+        let rendered = html::render_portfolio_page(&cfg);
+        let field = format!("\"dateModified\":\"{MARKER}\"");
+        let start = rendered
+            .find(&field)
+            .expect("profile schema contains dateModified")
+            + "\"dateModified\":\"".len();
+        let end = start + MARKER.len();
+        Self {
+            prefix: rendered[..start].into(),
+            suffix: rendered[end..].into(),
+        }
+    }
+
+    fn render(&self, timestamp: &str) -> String {
+        let mut page =
+            String::with_capacity(self.prefix.len() + timestamp.len() + self.suffix.len());
+        page.push_str(&self.prefix);
+        page.push_str(timestamp);
+        page.push_str(&self.suffix);
+        page
+    }
+}
+
 pub fn app_router(state: Arc<AppState>) -> Router {
+    let home = Arc::new(HomeTemplate::new(&state));
     Router::new()
-        .route("/", get(home_handler))
+        .route(
+            "/",
+            get(move || {
+                let home = Arc::clone(&home);
+                async move { Html(home.render(&now_iso())) }
+            }),
+        )
         .route("/robots.txt", get(robots_handler))
         .route("/sitemap.xml", get(sitemap_handler))
         .route("/llms.txt", get(llms_handler))
@@ -95,21 +149,6 @@ async fn apply_security_headers(req: Request<Body>, next: Next) -> Response {
     res
 }
 
-async fn home_handler(State(state): State<Arc<AppState>>) -> Html<String> {
-    let now_iso = Utc::now().to_rfc3339();
-    let cfg = html::RenderConfig {
-        site_url: &state.site_url,
-        gtm_id: &state.gtm_id,
-        ga_id: &state.ga_id,
-        google_verification: &state.google_verification,
-        emailjs_service_id: state.emailjs_service_id.as_deref(),
-        emailjs_template_id: state.emailjs_template_id.as_deref(),
-        emailjs_public_key: state.emailjs_public_key.as_deref(),
-        date_modified_iso: &now_iso,
-    };
-    Html(html::render_portfolio_page(&cfg))
-}
-
 async fn profile_picture_handler() -> Response {
     asset_handler(Path("profile-picture.avif".into())).await
 }
@@ -122,7 +161,7 @@ async fn robots_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse
 }
 
 async fn sitemap_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse {
-    let now_iso = Utc::now().to_rfc3339();
+    let now_iso = now_iso();
     (
         [(header::CONTENT_TYPE, "application/xml; charset=utf-8")],
         sitemap_xml(&state.site_url, &now_iso),
@@ -239,7 +278,7 @@ async fn contact_handler(
                 "Name: {}\nEmail: {}\nSubject: {}\n\nMessage:\n{}",
                 input.name, input.email, input.subject, input.message
             ),
-            "time": Utc::now().to_rfc3339(),
+            "time": now_iso(),
         }
     });
 
@@ -277,7 +316,7 @@ pub fn export_vercel_output(state: &AppState, out_dir: &std::path::Path) -> std:
     fs::create_dir_all(&assets_dir)?;
     fs::create_dir_all(&pkg_dir)?;
 
-    let now_iso = Utc::now().to_rfc3339();
+    let now_iso = now_iso();
     let cfg = html::RenderConfig {
         site_url: &state.site_url,
         gtm_id: &state.gtm_id,
@@ -355,6 +394,25 @@ mod tests {
 
     fn test_app() -> Router {
         app_router(Arc::new(AppState::from_env()))
+    }
+
+    #[test]
+    fn cached_home_matches_fresh_render_for_each_timestamp() {
+        let state = AppState::from_env();
+        let cached = HomeTemplate::new(&state);
+        for timestamp in ["2026-01-02T03:04:05+00:00", "2031-12-31T23:59:59+00:00"] {
+            let cfg = html::RenderConfig {
+                site_url: &state.site_url,
+                gtm_id: &state.gtm_id,
+                ga_id: &state.ga_id,
+                google_verification: &state.google_verification,
+                emailjs_service_id: state.emailjs_service_id.as_deref(),
+                emailjs_template_id: state.emailjs_template_id.as_deref(),
+                emailjs_public_key: state.emailjs_public_key.as_deref(),
+                date_modified_iso: timestamp,
+            };
+            assert_eq!(cached.render(timestamp), html::render_portfolio_page(&cfg));
+        }
     }
 
     #[tokio::test]

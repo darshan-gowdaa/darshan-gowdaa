@@ -1,8 +1,12 @@
 use std::cell::RefCell;
+use std::fmt::Write as FmtWrite;
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
-use web_sys::{HtmlElement, MouseEvent, TouchEvent};
+use web_sys::{
+    HtmlElement, IntersectionObserver, IntersectionObserverEntry, IntersectionObserverInit,
+    MouseEvent, TouchEvent,
+};
 
 struct LoopState {
     container: HtmlElement,
@@ -15,11 +19,13 @@ struct LoopState {
     hover_speed: f64,
     is_hovered: bool,
     is_dragging: bool,
+    visible: bool,
     last_drag_x: f64,
     last_drag_time: f64,
     drag_velocity: f64,
     last_timestamp: Option<f64>,
     reduced_motion: bool,
+    buf: String,
 }
 
 pub fn init() {
@@ -75,11 +81,13 @@ pub fn init() {
         hover_speed,
         is_hovered: false,
         is_dragging: false,
+        visible: true,
         last_drag_x: 0.0,
         last_drag_time: 0.0,
         drag_velocity: 0.0,
         last_timestamp: None,
         reduced_motion,
+        buf: String::with_capacity(48),
     }));
 
     measure_seq(&mut state.borrow_mut());
@@ -172,10 +180,32 @@ pub fn init() {
         container.add_event_listener_with_callback("touchend", on_tend.as_ref().unchecked_ref());
     on_tend.forget();
 
+    // Pause offscreen loop updates to eliminate background CPU/DOM writes.
+    let s_vis = Rc::clone(&state);
+    let obs_cb = Closure::<dyn FnMut(js_sys::Array)>::new(move |entries: js_sys::Array| {
+        let raw = entries.get(0);
+        if let Some(entry) = raw.dyn_ref::<IntersectionObserverEntry>() {
+            let mut s = s_vis.borrow_mut();
+            s.visible = entry.is_intersecting();
+            if !s.visible {
+                s.last_timestamp = None;
+            }
+        }
+    });
+    let obs_opts = IntersectionObserverInit::new();
+    obs_opts.set_threshold(&JsValue::from_f64(0.0));
+    if let Ok(obs) =
+        IntersectionObserver::new_with_options(obs_cb.as_ref().unchecked_ref(), &obs_opts)
+    {
+        obs.observe(&container);
+        std::mem::forget(obs);
+    }
+    obs_cb.forget();
+
     let s_raf = Rc::clone(&state);
     crate::start_raf_loop(move |ts| {
         let mut s = s_raf.borrow_mut();
-        if !s.reduced_motion {
+        if !s.reduced_motion && s.visible {
             if let Some(prev) = s.last_timestamp {
                 let dt = ((ts - prev) / 1000.0).clamp(0.0, 0.1);
                 let target = if s.is_dragging {
@@ -192,10 +222,10 @@ pub fn init() {
                 s.velocity += (target - s.velocity) * easing;
                 if !s.is_dragging && s.seq_width > 0.0 {
                     s.offset = (s.offset + s.velocity * dt).rem_euclid(s.seq_width);
-                    let _ = s.track.style().set_property(
-                        "transform",
-                        &format!("translate3d({:.2}px, 0, 0)", -s.offset),
-                    );
+                    let neg_offset = -s.offset;
+                    s.buf.clear();
+                    let _ = write!(s.buf, "translate3d({neg_offset:.2}px, 0, 0)");
+                    let _ = s.track.style().set_property("transform", &s.buf);
                 }
             }
             s.last_timestamp = Some(ts);

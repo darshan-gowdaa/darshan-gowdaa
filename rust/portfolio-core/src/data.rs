@@ -225,7 +225,7 @@ pub struct ProjectItem {
 pub const PROJECTS: &[ProjectItem] = &[
     ProjectItem {
         title: "MeetMaxxing",
-        description: "Multi-agent AI meeting copilot that turns online meetings into structured notes and live action items using modular AI agents and semantic memory.",
+        description: "A Multi-Agent AI Meeting Copilot transforming online meetings into intelligent, collaborative experiences through modular AI agents, semantic memory, and real-time assistance.",
         tags: &["React", "Next.js", "Python", "FastAPI", "AI Agents"],
         image_path: "/assets/MeetMaxxing-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/MeetMaxxing"),
@@ -235,7 +235,7 @@ pub const PROJECTS: &[ProjectItem] = &[
     },
     ProjectItem {
         title: "Speechifier",
-        description: "Privacy-first browser text-to-speech app that reads PDF, DOCX, and plain-text files locally using the Web Speech API and Web Workers.",
+        description: "A privacy-first, browser-based text-to-speech app that reads PDF, DOCX, and text files locally using Web Speech API and Web Workers.",
         tags: &["Web Speech API", "Text-to-Speech", "Privacy"],
         image_path: "/assets/speechifier-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/Speechifier"),
@@ -245,7 +245,7 @@ pub const PROJECTS: &[ProjectItem] = &[
     },
     ProjectItem {
         title: "Stress-Lens",
-        description: "Anonymous student stress intelligence and workload feedback platform built for early detection of student overload and campus burnout trends.",
+        description: "Anonymous Student Stress Intelligence and Workload Feedback System. A privacy-first ML platform for early detection of student overload and campus stress trends.",
         tags: &["Python", "FastAPI", "Next.js", "Machine Learning"],
         image_path: "/assets/login-dashboard-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/Stress-Lens"),
@@ -255,7 +255,7 @@ pub const PROJECTS: &[ProjectItem] = &[
     },
     ProjectItem {
         title: "Petrol Bunk Management System",
-        description: "MERN-stack operations portal for managing fuel inventory tracking, daily sales reports, and staff records with real-time charts.",
+        description: "A comprehensive MERN-Stack solution for managing petrol bunk operations. Streamlines inventory tracking, sales reporting, and employee management with real-time data visualization.",
         tags: &["MERN Stack", "Dashboard", "Analytics"],
         image_path: "/assets/petrol-bunk-management-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/petrol-bunk-management-system"),
@@ -265,7 +265,7 @@ pub const PROJECTS: &[ProjectItem] = &[
     },
     ProjectItem {
         title: "Axiom Pulse Clone",
-        description: "Responsive token-discovery UI recreation built with Next.js 16, TypeScript, Redux Toolkit, and Tailwind CSS with simulated real-time pricing.",
+        description: "A pixel-perfect, high-performance clone of the Axiom Trade Pulse token discovery interface. Built with Next.js 16, TypeScript, Redux Toolkit, and Tailwind CSS, featuring real-time price simulations, atomic architecture, and a fully responsive design.",
         tags: &["Next.js 16", "TypeScript", "Redux Toolkit"],
         image_path: "/assets/axiom-pulse-clone-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/axiom-trade-pulse-clone"),
@@ -275,7 +275,7 @@ pub const PROJECTS: &[ProjectItem] = &[
     },
     ProjectItem {
         title: "Admin Portal Backend",
-        description: "RESTful backend service built with Python and Flask featuring role-based API routing, authentication flows, and relational database persistence.",
+        description: "A robust RESTful backend service built with Python and Flask, powering a full-featured admin portal. Implements secure API routing, authentication flows, business logic processing, and acts as the bridge between the React frontend and the database.",
         tags: &["Python", "Flask", "REST API"],
         image_path: "/assets/admin-portal-backend-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/admin-portal-backend-py-flask"),
@@ -285,7 +285,7 @@ pub const PROJECTS: &[ProjectItem] = &[
     },
     ProjectItem {
         title: "Headlines Hub",
-        description: "News aggregator backed by NewsAPI with infinite scrolling, category filtering, and a responsive reader interface in React and Vite.",
+        description: "Modern news aggregator leveraging NewsAPI. Features infinite scrolling, category filtering, and a responsive reading experience built with React and Vite.",
         tags: &["React", "API Integration", "News"],
         image_path: "/assets/headlines-hub-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/headlinesHub-React"),
@@ -295,7 +295,7 @@ pub const PROJECTS: &[ProjectItem] = &[
     },
     ProjectItem {
         title: "WSL Hadoop Ecosystem Installer",
-        description: "Automated Hadoop ecosystem installer for WSL Ubuntu providing an interactive CLI menu to provision Hadoop, Spark, Kafka, Pig, Hive, and Eclipse IDE.",
+        description: "Automated Hadoop ecosystem installer for WSL Ubuntu (learning environment). Provides an interactive menu to install Hadoop, Spark, Kafka, Pig, Hive and Eclipse IDE.",
         tags: &["WSL", "Bash", "Hadoop", "Ubuntu"],
         image_path: "/assets/wsl-hadoop-installer-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/wsl-hadoop-installer"),
@@ -305,7 +305,7 @@ pub const PROJECTS: &[ProjectItem] = &[
     },
     ProjectItem {
         title: "EduWorld-FullStack",
-        description: "Education management platform featuring admission portals, course administration, and an integrated AI assistant for student enquiries.",
+        description: "Complete education management ecosystem featuring admission portals, course administration, and an integrated AI chatbot for student enquiries.",
         tags: &["MERN Stack", "AI Chatbot", "Management"],
         image_path: "/assets/eduworld-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/eduworld-fullstack"),
@@ -315,7 +315,7 @@ pub const PROJECTS: &[ProjectItem] = &[
     },
     ProjectItem {
         title: "Login & Dashboard Panel",
-        description: "Admin dashboard featuring Recharts data visualizations, user management tables, and authentication views built with Vite and Tailwind CSS.",
+        description: "A pixel-perfect admin dashboard featuring interactive charts, user management tables, and comprehensive authentication flows. Built for scalability and responsiveness.",
         tags: &["Vite + JSX", "Tailwind CSS", "Recharts"],
         image_path: "/assets/login-dashboard-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/Login-and-Dashboard-Vite"),
@@ -325,7 +325,7 @@ pub const PROJECTS: &[ProjectItem] = &[
     },
     ProjectItem {
         title: "Zapier Interface Clone",
-        description: "Recreation of the Zapier Interfaces view implementing search filtering, dynamic table views, and typed state management with React and TypeScript.",
+        description: "A meticulous recreation of the Zapier Interface tab, demonstrating advanced search logic, dynamic filtering, and complex state management with TypeScript.",
         tags: &["React", "TypeScript", "Tailwind CSS"],
         image_path: "/assets/zapier-clone-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/Zapier-Clone-React"),
@@ -335,7 +335,7 @@ pub const PROJECTS: &[ProjectItem] = &[
     },
     ProjectItem {
         title: "Expense Tracker",
-        description: "Full-stack personal finance web app supporting income and expense CRUD workflows on a responsive LAMP stack.",
+        description: "A full-stack web application to manage finances. Users can track income/expenses with CRUD capabilities. Built with a responsive LAMP stack architecture.",
         tags: &["PHP", "MySQL", "JavaScript", "Bootstrap"],
         image_path: "/assets/expense-tracker-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/expense-tracker"),

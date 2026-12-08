@@ -1,5 +1,6 @@
 use crate::icons::{
-    arrow_right_svg, arrow_up_svg, external_link_svg, paper_plane_svg, play_svg, svg_icon,
+    arrow_right_svg, arrow_up_svg, paper_plane_svg, svg_icon, svg_icon_parts, svg_use,
+    EXTERNAL_LINK_BODY, PLAY_BODY,
 };
 use portfolio_core::{
     person_schema, profile_schema, website_schema, CERTIFICATIONS, CONTACT_DETAILS,
@@ -78,6 +79,8 @@ pub fn render_portfolio_page(cfg: &RenderConfig<'_>) -> String {
   <link rel="dns-prefetch" href="https://www.linkedin.com" />
   <link rel="dns-prefetch" href="https://drive.google.com" />
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="modulepreload" href="/pkg/portfolio_wasm.js" />
+  <link rel="preload" href="/pkg/portfolio_wasm_bg.wasm" as="fetch" type="application/wasm" crossorigin />
   <script type="application/ld+json">{person_json}</script>
   <script type="application/ld+json">{website_json}</script>
   <script type="application/ld+json">{profile_json}</script>
@@ -104,6 +107,7 @@ pub fn render_portfolio_page(cfg: &RenderConfig<'_>) -> String {
         gtm_id = escape_html(cfg.gtm_id),
     );
 
+    render_svg_sprite(&mut html);
     render_navbar(&mut html);
     render_hero(&mut html);
     html.push_str(r#"<main id="main-content" class="relative">"#);
@@ -126,6 +130,22 @@ pub fn render_portfolio_page(cfg: &RenderConfig<'_>) -> String {
 "#,
     );
     html
+}
+
+fn render_svg_sprite(html: &mut String) {
+    html.push_str(r#"<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>"#);
+    for (idx, skill) in SKILLS.iter().enumerate() {
+        let (vb, body) = svg_icon_parts(skill.icon);
+        let _ = write!(
+            html,
+            r#"<symbol id="skill-icon-{idx}" viewBox="{vb}">{body}</symbol>"#
+        );
+    }
+    let (gh_vb, gh_body) = svg_icon_parts(portfolio_core::IconKind::Github);
+    let _ = write!(
+        html,
+        r#"<symbol id="icon-github" viewBox="{gh_vb}">{gh_body}</symbol><symbol id="icon-external" viewBox="0 0 24 24">{EXTERNAL_LINK_BODY}</symbol><symbol id="icon-play" viewBox="0 0 24 24">{PLAY_BODY}</symbol></defs></svg>"#
+    );
 }
 
 const NEON_EDGES: &str = concat!(
@@ -252,7 +272,7 @@ fn render_hero(html: &mut String) {
           </div>
         </div>
         <p data-reveal="up" data-reveal-delay="180" data-reveal-once="true" class="text-center text-gray-300 text-base sm:text-lg md:text-xl max-w-2xl leading-relaxed font-light px-4">
-          Detail-oriented full-stack developer and data analytics student crafting responsive web, mobile, and desktop apps with clean architecture and measurable performance.
+          Software developer &amp; data analytics student crafting responsive web, mobile, and desktop apps. Detailed-oriented team player who lives for clean code and next-gen tech.
         </p>
         <div data-reveal="up" data-reveal-delay="300" data-reveal-once="true" class="flex flex-col sm:flex-row items-center gap-4 w-auto">
           <button type="button" data-scroll-target="projects" data-cta-label="View My Work" aria-label="View My Work" class="relative group border mx-auto text-center rounded-full cursor-pointer inline-flex items-center justify-center transition-all duration-300 ease-out transform active:scale-95 bg-white hover:bg-gray-200 text-black border-transparent hover:border-white/50 px-10 py-3 w-56 sm:w-auto">
@@ -315,7 +335,7 @@ fn render_about(html: &mut String) {
                     Who I Am
                   </h3>
                   <p>
-                    I'm a <strong class="text-white font-semibold">Full-Stack Developer</strong> and <strong class="text-white font-semibold">Data Enthusiast</strong> currently pursuing an <strong class="text-gray-100">MSc in Data Analytics</strong> at Christ University, Bengaluru, after completing a BCA from St. Joseph's University, Bengaluru. As a <strong class="text-white">Software Development Intern</strong> at WspacesAI Labs, I focused on improving system efficiency, refining user experience, and shipping features on schedule in a fast-paced team.
+                    I'm a <strong class="text-white font-semibold">Full-Stack Developer</strong> and <strong class="text-white font-semibold">Data Enthusiast</strong> currently pursuing an <strong class="text-gray-100">MSc in Data Analytics</strong> at Christ University, Bengaluru, after completing a BCA from St. Joseph's University, Bengaluru. With experience as a <strong class="text-white">Software Development Intern</strong> at WspacesAI Labs, the focus has been on improving system efficiency, enhancing user experience, and delivering features on time in a collaborative, fast-paced environment.
                   </p>
                 </div>
                 <div>
@@ -324,10 +344,10 @@ fn render_about(html: &mut String) {
                     What I Do
                   </h3>
                   <p class="mb-4">
-                    I work primarily with the <strong class="text-white font-semibold">MERN stack</strong> on production web applications, build <strong class="text-white">Python pipelines for Data Science, AI &amp; ML</strong>, and develop <strong class="text-gray-100">mobile apps using Android Studio &amp; React Native</strong> alongside <strong class="text-white">PowerBI</strong> and Python data visualization.
+                    I work primarily with the <strong class="text-white font-semibold">MERN stack</strong> and have built production-ready projects. I'm skilled in <strong class="text-white">Python libraries for Data Science, AI &amp; ML</strong>, and develop <strong class="text-gray-100">mobile apps using Android Studio &amp; React Native</strong>. My expertise includes <strong class="text-white">PowerBI and Python visualization</strong> for creating compelling data insights.
                   </p>
                   <p>
-                    Experienced with MySQL, AWS, Docker, and mobile engineering, with a focus on performance—reducing redundant API calls by 60% and cutting report generation time by 65%. Outside engineering work, I have published deep learning research, earned AWS Academy Cloud Foundations certification, and mentor junior students in web development and open-source work.
+                    Proficient in MySQL, AWS, Docker, and mobile development, with a strong focus on performance optimization—cutting API calls by 60% and slashing report generation time by 65%. Outside coding, published research on deep learning frontiers, hold AWS Academy certifications (Cloud Foundations), and actively mentor junior students in web development concepts and open-source contributions.
                   </p>
                 </div>
               </div>
@@ -367,8 +387,8 @@ fn render_skills(html: &mut String) {
             html,
             r#"<ul{id_attr} class="flex items-center" role="list" aria-hidden="{aria_hidden}">"#
         );
-        for skill in SKILLS {
-            let svg = svg_icon(skill.icon, "w-12 h-12 md:w-14 md:h-14");
+        for (idx, skill) in SKILLS.iter().enumerate() {
+            let svg = svg_use(&format!("skill-icon-{idx}"), "w-12 h-12 md:w-14 md:h-14");
             let _ = write!(
                 html,
                 r#"<li class="flex-none mr-[40px]" role="listitem">
@@ -458,9 +478,9 @@ fn render_experience(html: &mut String) {
 }
 
 fn render_projects(html: &mut String) {
-    let github_svg = svg_icon(portfolio_core::IconKind::Github, "w-[18px] h-[18px]");
-    let ext_svg = external_link_svg("w-5 h-5");
-    let play_icon = play_svg("w-[18px] h-[18px]");
+    let github_svg = svg_use("icon-github", "w-[18px] h-[18px]");
+    let ext_svg = svg_use("icon-external", "w-5 h-5");
+    let play_icon = svg_use("icon-play", "w-[18px] h-[18px]");
 
     html.push_str(
         r#"
@@ -620,7 +640,7 @@ fn render_contact(html: &mut String, cfg: &RenderConfig<'_>) {
           <div data-reveal="left" class="contact-left">
             <h3 class="text-2xl md:text-3xl font-bold text-white mb-6 font-heading">Let's collaborate</h3>
             <p class="text-gray-400 leading-relaxed mb-12 text-base md:text-lg">
-              Currently open to full-stack engineering roles and data analytics collaborations. Send a message below or reach out by email.
+              I'm currently looking for new opportunities. Whether you have a question or just want to say hi, I'll try my best to get back to you!
             </p>
             <div class="space-y-8 mb-12">
 "#,

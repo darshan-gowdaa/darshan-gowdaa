@@ -375,21 +375,23 @@ pub fn init() {
 
     // Hide mobile nav when section headings intersect
     let s_head = Rc::clone(&state);
+    let visible_headings = js_sys::Set::new(&JsValue::UNDEFINED);
     let head_cb = Closure::<dyn FnMut(js_sys::Array)>::new(move |entries: js_sys::Array| {
-        let mut any = false;
         for i in 0..entries.length() {
             if let Some(entry) = entries.get(i).dyn_ref::<IntersectionObserverEntry>() {
                 if entry.is_intersecting() {
-                    any = true;
+                    visible_headings.add(entry.target().as_ref());
+                } else {
+                    visible_headings.delete(entry.target().as_ref());
                 }
             }
         }
-        s_head.borrow_mut().heading_visible = any;
+        s_head.borrow_mut().heading_visible = visible_headings.size() > 0;
         sync_mobile_menu(&s_head.borrow());
     });
     let head_opts = IntersectionObserverInit::new();
     head_opts.set_root_margin("0px 0px -20% 0px");
-    head_opts.set_threshold(&JsValue::from_f64(0.5));
+    head_opts.set_threshold(&JsValue::from_f64(0.0));
     if let Ok(observer) =
         IntersectionObserver::new_with_options(head_cb.as_ref().unchecked_ref(), &head_opts)
     {

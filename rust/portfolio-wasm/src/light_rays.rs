@@ -127,6 +127,7 @@ struct RayState {
     visible: bool,
     width: f32,
     height: f32,
+    rect_doc: (f64, f64, f64, f64),
 }
 
 pub fn init() {
@@ -152,7 +153,11 @@ pub fn init() {
     let _ = canvas.style().set_property("height", "100%");
     let _ = container.append_child(&canvas);
 
-    let Ok(Some(ctx)) = canvas.get_context("webgl") else {
+    // Match the existing OGL renderer's compositing and antialias settings.
+    let options = js_sys::Object::new();
+    let _ = js_sys::Reflect::set(&options, &"premultipliedAlpha".into(), &false.into());
+    let _ = js_sys::Reflect::set(&options, &"antialias".into(), &false.into());
+    let Ok(Some(ctx)) = canvas.get_context_with_context_options("webgl", &options) else {
         return;
     };
     let Ok(gl) = ctx.dyn_into::<GL>() else {
@@ -200,6 +205,8 @@ pub fn init() {
     set_uniform_1f(&gl, &program, "distortion", 0.0);
     set_uniform_1f(&gl, &program, "intensity", intensity);
 
+    gl.clear_color(0.0, 0.0, 0.0, 0.0);
+
     let state = Rc::new(RefCell::new(RayState {
         u_time: gl.get_uniform_location(&program, "iTime"),
         u_res: gl.get_uniform_location(&program, "iResolution"),
@@ -215,6 +222,7 @@ pub fn init() {
         visible: true,
         width: 1.0,
         height: 1.0,
+        rect_doc: (0.0, 0.0, 1.0, 1.0),
     }));
 
     resize_canvas(&mut state.borrow_mut());
@@ -237,16 +245,17 @@ pub fn init() {
     let _ = window.add_event_listener_with_callback("resize", on_resize.as_ref().unchecked_ref());
     on_resize.forget();
 
-    // Mouse listener
+    // Mouse listener (uses cached document-relative rect to avoid per-move layout reflow)
     let state_mouse = Rc::clone(&state);
     let on_mouse = Closure::<dyn FnMut(MouseEvent)>::new(move |e: MouseEvent| {
         let mut s = state_mouse.borrow_mut();
-        let rect = s.container.get_bounding_client_rect();
-        if rect.width() > 0.0 && rect.height() > 0.0 {
-            let x = ((e.client_x() as f64 - rect.left()) / rect.width()) as f32;
-            let y = ((e.client_y() as f64 - rect.top()) / rect.height()) as f32;
-            s.mouse = [x, y];
+        if !s.visible || s.rect_doc.2 <= 0.0 || s.rect_doc.3 <= 0.0 {
+            return;
         }
+        let (sx, sy) = crate::current_scroll();
+        let x = ((e.client_x() as f64 + sx - s.rect_doc.0) / s.rect_doc.2) as f32;
+        let y = ((e.client_y() as f64 + sy - s.rect_doc.1) / s.rect_doc.3) as f32;
+        s.mouse = [x, y];
     });
     let _ = window.add_event_listener_with_callback("mousemove", on_mouse.as_ref().unchecked_ref());
     on_mouse.forget();
@@ -254,7 +263,8 @@ pub fn init() {
     // IntersectionObserver to pause rendering when scrolled away
     let state_obs = Rc::clone(&state);
     let obs_cb = Closure::<dyn FnMut(js_sys::Array)>::new(move |entries: js_sys::Array| {
-        if let Some(entry) = entries.get(0).dyn_ref::<IntersectionObserverEntry>() {
+        let raw = entries.get(0);
+        if let Some(entry) = raw.dyn_ref::<IntersectionObserverEntry>() {
             state_obs.borrow_mut().visible = entry.is_intersecting();
         }
     });
@@ -275,11 +285,8 @@ pub fn init() {
             s.smooth_mouse[0] = s.smooth_mouse[0] * 0.92 + s.mouse[0] * 0.08;
             s.smooth_mouse[1] = s.smooth_mouse[1] * 0.92 + s.mouse[1] * 0.08;
 
-            s.gl.viewport(0, 0, s.width as i32, s.height as i32);
             s.gl.uniform1f(s.u_time.as_ref(), (t * 0.001) as f32);
             s.gl.uniform2f(s.u_mouse_pos.as_ref(), s.smooth_mouse[0], s.smooth_mouse[1]);
-            s.gl.clear_color(0.0, 0.0, 0.0, 0.0);
-            s.gl.clear(GL::COLOR_BUFFER_BIT);
             s.gl.draw_arrays(GL::TRIANGLES, 0, 3);
         }
     });
@@ -289,8 +296,11 @@ fn resize_canvas(s: &mut RayState) {
     let dpr = web_sys::window()
         .map(|w| w.device_pixel_ratio().min(2.0))
         .unwrap_or(1.0);
-    let w_css = s.container.client_width().max(1) as f64;
-    let h_css = s.container.client_height().max(1) as f64;
+    let (sx, sy) = crate::current_scroll();
+    let r = s.container.get_bounding_client_rect();
+    s.rect_doc = (r.left() + sx, r.top() + sy, r.width(), r.height());
+    let w_css = r.width().max(1.0);
+    let h_css = r.height().max(1.0);
     let w = (w_css * dpr).round().max(1.0) as u32;
     let h = (h_css * dpr).round().max(1.0) as u32;
     s.canvas.set_width(w);
@@ -298,6 +308,7 @@ fn resize_canvas(s: &mut RayState) {
     s.width = w as f32;
     s.height = h as f32;
 
+    s.gl.viewport(0, 0, w as i32, h as i32);
     s.gl.uniform2f(s.u_res.as_ref(), s.width, s.height);
     let (anchor, dir) = light_rays_anchor_and_dir("top-center", s.width, s.height);
     s.gl.uniform2f(s.u_ray_pos.as_ref(), anchor[0], anchor[1]);

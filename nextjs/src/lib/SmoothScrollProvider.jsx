@@ -31,6 +31,8 @@ export function SmoothScrollProvider({ children }) {
     });
 
     lenisRef.current = instance;
+    // Publish the browser-only Lenis instance to consumers after setup.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLenis(instance);
 
     return () => {

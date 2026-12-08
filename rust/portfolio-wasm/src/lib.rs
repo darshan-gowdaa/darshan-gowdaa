@@ -14,6 +14,13 @@ mod tilted_card;
 
 type RafCallback = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
 
+/// Returns current window scroll offsets `(scroll_x, scroll_y)` in CSS pixels.
+pub(crate) fn current_scroll() -> (f64, f64) {
+    web_sys::window()
+        .map(|w| (w.scroll_x().unwrap_or(0.0), w.scroll_y().unwrap_or(0.0)))
+        .unwrap_or((0.0, 0.0))
+}
+
 /// Starts a recurring `requestAnimationFrame` loop without duplicating closure wiring.
 pub(crate) fn start_raf_loop(mut tick: impl FnMut(f64) + 'static) {
     let Some(window) = web_sys::window() else {

@@ -1,4 +1,4 @@
-use portfolio_core::{text_pressure_attr, text_pressure_dist};
+use portfolio_core::{smooth_step, text_pressure_attr, text_pressure_dist};
 use std::cell::RefCell;
 use std::fmt::Write as FmtWrite;
 use std::rc::Rc;
@@ -28,6 +28,7 @@ struct PressureState {
     is_touch: bool,
     visible: bool,
     title_rect: (f64, f64, f64, f64),
+    last_timestamp: Option<f64>,
 }
 
 pub fn init() {
@@ -86,6 +87,7 @@ pub fn init() {
         is_touch: false,
         visible: true,
         title_rect: (0.0, 0.0, 1.0, 1.0),
+        last_timestamp: None,
     }));
 
     measure_layout(&mut state.borrow_mut());
@@ -124,7 +126,7 @@ pub fn init() {
     // Mouse / touch tracking (document coordinates so scroll never shifts pressure center)
     let state_mouse = Rc::clone(&state);
     let on_mouse = Closure::<dyn FnMut(MouseEvent)>::new(move |e: MouseEvent| {
-        let (sx, sy) = current_scroll();
+        let (sx, sy) = crate::current_scroll();
         let mut s = state_mouse.borrow_mut();
         s.is_touch = false;
         s.cursor_x = e.client_x() as f64 + sx;
@@ -136,7 +138,7 @@ pub fn init() {
     let state_touch = Rc::clone(&state);
     let on_touch = Closure::<dyn FnMut(TouchEvent)>::new(move |e: TouchEvent| {
         if let Some(touch) = e.touches().get(0) {
-            let (sx, _) = current_scroll();
+            let (sx, _) = crate::current_scroll();
             let mut s = state_touch.borrow_mut();
             s.is_touch = true;
             s.cursor_x = touch.client_x() as f64 + sx;
@@ -163,12 +165,15 @@ pub fn init() {
     obs_cb.forget();
 
     let state_raf = Rc::clone(&state);
-    crate::start_raf_loop(move |_| {
+    crate::start_raf_loop(move |timestamp| {
         let mut s = state_raf.borrow_mut();
         if s.visible {
-            // Fast lerp — catch up in ~4 frames at 60 fps
-            s.mouse_x += (s.cursor_x - s.mouse_x) * 0.35;
-            s.mouse_y += (s.cursor_y - s.mouse_y) * 0.35;
+            let dt = s.last_timestamp.map_or(1.0 / 60.0, |last| {
+                ((timestamp - last) / 1000.0).clamp(0.0, 0.05)
+            });
+            s.last_timestamp = Some(timestamp);
+            s.mouse_x = smooth_step(s.mouse_x, s.cursor_x, dt, 0.08);
+            s.mouse_y = smooth_step(s.mouse_y, s.cursor_y, dt, 0.08);
 
             // Skip DOM writes when cursor hasn't meaningfully moved
             let dx = s.mouse_x - s.prev_mouse_x;
@@ -196,27 +201,24 @@ pub fn init() {
                 let cx = tx + s.spans[i].x_pct * tw;
                 let cy = ty + s.spans[i].y_pct * th;
                 let d = text_pressure_dist(mx, my, cx, cy);
-                let wdth = text_pressure_attr(d, max_dist, 5.0, 200.0).floor() as i32;
-                let wght = text_pressure_attr(d, max_dist, 100.0, 900.0).floor() as i32;
+                let wdth = text_pressure_attr(d, max_dist, 5.0, 200.0);
+                let wght = text_pressure_attr(d, max_dist, 100.0, 900.0);
                 let ital = text_pressure_attr(d, max_dist, 0.0, 1.0);
                 buf.clear();
-                let _ = write!(buf, "'wght' {wght}, 'wdth' {wdth}, 'ital' {ital:.2}");
+                let _ = write!(buf, "'wght' {wght:.2}, 'wdth' {wdth:.2}, 'ital' {ital:.2}");
                 let _ = s.spans[i]
                     .el
                     .style()
                     .set_property("font-variation-settings", &buf);
             }
+        } else {
+            s.last_timestamp = None;
         }
     });
 }
 
-fn current_scroll() -> (f64, f64) {
-    web_sys::window()
-        .map(|w| (w.scroll_x().unwrap_or(0.0), w.scroll_y().unwrap_or(0.0)))
-        .unwrap_or((0.0, 0.0))
-}
-
 fn measure_layout(s: &mut PressureState) {
+    s.prev_mouse_x = f64::INFINITY;
     let container_rect = s.container.get_bounding_client_rect();
     let count = (s.spans.len() as f64 / 2.0).max(1.0);
     let font_size = (container_rect.width() / count).max(24.0);
@@ -225,7 +227,7 @@ fn measure_layout(s: &mut PressureState) {
         .style()
         .set_property("font-size", &format!("{font_size}px"));
 
-    let (sx, sy) = current_scroll();
+    let (sx, sy) = crate::current_scroll();
     let parent_rect = s.title.get_bounding_client_rect();
     s.title_rect = (
         parent_rect.left() + sx,
