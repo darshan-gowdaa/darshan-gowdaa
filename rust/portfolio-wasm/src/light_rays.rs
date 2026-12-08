@@ -279,13 +279,25 @@ pub fn init() {
     obs_cb.forget();
 
     let state_raf = Rc::clone(&state);
+    let reduced_motion = window
+        .match_media("(prefers-reduced-motion: reduce)")
+        .ok()
+        .flatten();
     crate::start_raf_loop(move |t| {
         let mut s = state_raf.borrow_mut();
         if s.visible {
-            s.smooth_mouse[0] = s.smooth_mouse[0] * 0.92 + s.mouse[0] * 0.08;
-            s.smooth_mouse[1] = s.smooth_mouse[1] * 0.92 + s.mouse[1] * 0.08;
+            let reduce = reduced_motion.as_ref().is_some_and(|media| media.matches());
+            if reduce {
+                s.smooth_mouse = [0.5, 0.5];
+            } else {
+                s.smooth_mouse[0] = s.smooth_mouse[0] * 0.92 + s.mouse[0] * 0.08;
+                s.smooth_mouse[1] = s.smooth_mouse[1] * 0.92 + s.mouse[1] * 0.08;
+            }
 
-            s.gl.uniform1f(s.u_time.as_ref(), (t * 0.001) as f32);
+            s.gl.uniform1f(
+                s.u_time.as_ref(),
+                if reduce { 0.0 } else { (t * 0.001) as f32 },
+            );
             s.gl.uniform2f(s.u_mouse_pos.as_ref(), s.smooth_mouse[0], s.smooth_mouse[1]);
             s.gl.draw_arrays(GL::TRIANGLES, 0, 3);
         }

@@ -19,6 +19,7 @@ jobs:
         with:
           components: rustfmt, clippy
       - run: node scripts/check-wasm.cjs
+      - run: node scripts/content.cjs --check
       - run: cargo fmt --all -- --check
         working-directory: rust
       - run: cargo test --workspace --locked

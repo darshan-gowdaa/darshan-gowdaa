@@ -40,7 +40,8 @@ npm test
 
 The tests use a local server and mock contact requests; they do not send email.
 They cover desktop and mobile layout, the mobile menu, accessibility rules,
-and contact success and failure. Run them after changing website behavior.
+keyboard focus and Escape, reduced motion, and contact success and failure.
+Run them after changing website behavior.
 
 ## Automation and monitoring
 
@@ -56,9 +57,11 @@ your GitHub notification settings. Check the Vercel deployment dashboard for
 build failures. Production form delivery still requires a real end-to-end
 email test, because automated browser checks mock the email service.
 
-The live Rust site uses `rust/portfolio-core/src/data.rs` for its portfolio
-content. The retained Next.js application has its own data files; update both
-when keeping the legacy site in sync.
+Edit projects, skills, experience, and certifications in
+`rust/portfolio-core/src/data.rs`, then run `node scripts/content.cjs` from the
+repository root. Commit the generated JSON and image imports with the change.
+The preserved Next.js app consumes those generated files without needing Rust
+at runtime. `node scripts/content.cjs --check` detects stale generated content.
 
 ## Next.js
 

@@ -167,7 +167,14 @@ pub fn init() {
     obs_cb.forget();
 
     let state_raf = Rc::clone(&state);
+    let reduced_motion = window
+        .match_media("(prefers-reduced-motion: reduce)")
+        .ok()
+        .flatten();
     crate::start_raf_loop(move |timestamp| {
+        if reduced_motion.as_ref().is_some_and(|media| media.matches()) {
+            return;
+        }
         let mut s = state_raf.borrow_mut();
         if s.visible {
             let dt = s.last_timestamp.map_or(1.0 / 60.0, |last| {

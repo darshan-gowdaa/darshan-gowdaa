@@ -6,6 +6,7 @@ import { SiInfosys } from 'react-icons/si';
 import { FaAws } from 'react-icons/fa';
 import { NeonButton } from '../atoms/NeonButton';
 import { trackCertificateView } from '../../lib/analytics';
+import content from '../../data/portfolio-content.json';
 
 // Snappy spring
 const SPRING = { type: 'spring', stiffness: 260, damping: 24, mass: 0.6 };
@@ -59,22 +60,8 @@ const CertificationCard = ({ title, issuer, description, link, icon, index }) =>
 
 const Certifications = () => {
 
-  const certifications = [
-    {
-      title: "AWS Academy Graduate",
-      issuer: "AWS Academy",
-      description: "Cloud Foundations & Architecture. Gained hands-on experience with core AWS services and distributed systems.",
-      link: "https://drive.google.com/drive/folders/1VSngU3XZfkpLdXzRRIWZLZrRpWLmHTQ6?usp=sharing",
-      icon: <FaAws />
-    },
-    {
-      title: "Cybersecurity Foundation",
-      issuer: "Infosys Springboard",
-      description: "Comprehensive training in security protocols, risk management, and network defense strategies.",
-      link: "https://drive.google.com/drive/folders/1i2oZ1cNJpIdKR3BSpGi85pGLvRn5DR2l?usp=drive_link",
-      icon: <SiInfosys />
-    }
-  ];
+  const icons = { Aws: <FaAws />, Infosys: <SiInfosys /> };
+  const certifications = content.certifications.map(cert => ({ ...cert, icon: icons[cert.icon] }));
 
   return (
     <section id="certifications" className="py-24 relative overflow-hidden section-lazy">

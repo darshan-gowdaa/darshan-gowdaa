@@ -60,6 +60,15 @@ struct BubbleSpring {
 
 impl BubbleSpring {
     fn set_target(&mut self, rect: (f64, f64, f64, f64)) {
+        if matches!(scroll_behavior(), ScrollBehavior::Auto) {
+            self.x.snap(rect.0);
+            self.y.snap(rect.1);
+            self.w.snap(rect.2);
+            self.h.snap(rect.3);
+            self.initialized = true;
+            self.apply(true);
+            return;
+        }
         if !self.initialized {
             self.x.snap(rect.0);
             self.y.snap(rect.1);
@@ -270,21 +279,55 @@ pub fn init() {
     // Mobile toggle button & backdrop
     if let Some(toggle) = document.get_element_by_id("mobile-nav-toggle") {
         let s_tog = Rc::clone(&state);
-        let on_toggle = Closure::<dyn FnMut()>::new(move || {
-            let mut s = s_tog.borrow_mut();
-            s.mobile_open = !s.mobile_open;
-            let active = s.active.clone();
-            // Apply open/closed shell classes BEFORE measuring button bounds.
-            sync_mobile_menu(&s);
-            if s.mobile_open {
-                s.mobile_bubble.initialized = false;
-                update_bubble_targets(&mut s, &active);
-            }
-        });
+        let on_toggle =
+            Closure::<dyn FnMut(web_sys::MouseEvent)>::new(move |event: web_sys::MouseEvent| {
+                let mut s = s_tog.borrow_mut();
+                s.mobile_open = !s.mobile_open;
+                let active = s.active.clone();
+                // Apply open/closed shell classes BEFORE measuring button bounds.
+                sync_mobile_menu(&s);
+                if s.mobile_open {
+                    s.mobile_bubble.initialized = false;
+                    update_bubble_targets(&mut s, &active);
+                    if event.detail() == 0 {
+                        if let Some(first) = web_sys::window()
+                            .and_then(|w| w.document())
+                            .and_then(|d| {
+                                d.query_selector("#mobile-nav-drawer [data-nav-target]")
+                                    .ok()
+                                    .flatten()
+                            })
+                            .and_then(|el| el.dyn_into::<HtmlElement>().ok())
+                        {
+                            let _ = first.focus();
+                        }
+                    }
+                }
+            });
         let _ =
             toggle.add_event_listener_with_callback("click", on_toggle.as_ref().unchecked_ref());
         on_toggle.forget();
     }
+
+    let s_keys = Rc::clone(&state);
+    let on_key =
+        Closure::<dyn FnMut(web_sys::KeyboardEvent)>::new(move |event: web_sys::KeyboardEvent| {
+            if event.key() != "Escape" || !s_keys.borrow().mobile_open {
+                return;
+            }
+            s_keys.borrow_mut().mobile_open = false;
+            sync_mobile_menu(&s_keys.borrow());
+            if let Some(toggle) = web_sys::window()
+                .and_then(|w| w.document())
+                .and_then(|d| d.get_element_by_id("mobile-nav-toggle"))
+                .and_then(|el| el.dyn_into::<HtmlElement>().ok())
+            {
+                let _ = toggle.focus();
+            }
+            event.prevent_default();
+        });
+    let _ = document.add_event_listener_with_callback("keydown", on_key.as_ref().unchecked_ref());
+    on_key.forget();
 
     if let Some(backdrop) = document.get_element_by_id("mobile-nav-backdrop") {
         let s_bg = Rc::clone(&state);
@@ -326,7 +369,7 @@ pub fn init() {
             if let Some(w) = web_sys::window() {
                 let opts = ScrollToOptions::new();
                 opts.set_top(0.0);
-                opts.set_behavior(ScrollBehavior::Smooth);
+                opts.set_behavior(scroll_behavior());
                 w.scroll_to_with_scroll_to_options(&opts);
             }
         });
@@ -484,13 +527,29 @@ fn update_bubble_targets(s: &mut NavState, active: &str) {
     }
 }
 
+fn scroll_behavior() -> ScrollBehavior {
+    let reduced = web_sys::window()
+        .and_then(|window| {
+            window
+                .match_media("(prefers-reduced-motion: reduce)")
+                .ok()
+                .flatten()
+        })
+        .is_some_and(|media| media.matches());
+    if reduced {
+        ScrollBehavior::Auto
+    } else {
+        ScrollBehavior::Smooth
+    }
+}
+
 fn scroll_to_id(id: &str) {
     let Some(doc) = web_sys::window().and_then(|w| w.document()) else {
         return;
     };
     if let Some(el) = doc.get_element_by_id(id) {
         let opts = ScrollIntoViewOptions::new();
-        opts.set_behavior(ScrollBehavior::Smooth);
+        opts.set_behavior(scroll_behavior());
         opts.set_block(ScrollLogicalPosition::Start);
         el.scroll_into_view_with_scroll_into_view_options(&opts);
     }

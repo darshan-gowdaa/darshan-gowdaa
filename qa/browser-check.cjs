@@ -16,7 +16,7 @@ async function main() {
       await new Promise(resolve => setTimeout(resolve, 200));
     }
   }
-  const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}) });
+  const browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader'], ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}) });
   try {
     for (const width of [390, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: 900 } });
@@ -36,12 +36,53 @@ async function main() {
         await page.waitForFunction(() => getComputedStyle(document.querySelector('#mobile-active-label').parentElement).opacity === '0');
         await page.locator('#mobile-nav-drawer [data-nav-target="Skills"]').click();
         await page.waitForFunction(() => document.querySelector('#mobile-nav-toggle').getAttribute('aria-expanded') === 'false');
+        await toggle.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => document.activeElement?.matches('#mobile-nav-drawer [data-nav-target]'), null, { timeout: 6000 });
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => document.querySelector('#mobile-nav-toggle').getAttribute('aria-expanded') === 'false' && document.activeElement?.id === 'mobile-nav-toggle', null, { timeout: 6000 });
       }
       const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       assert.deepEqual(audit.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`), [], `Accessibility findings at ${width}px`);
       await context.close();
       assert.deepEqual(errors, [], `browser errors at ${width}px`);
     }
+    const reduced = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const reducedPage = await reduced.newPage();
+    await reducedPage.addInitScript(() => {
+      window.rayTimes = [];
+      window.scrollOptions = [];
+      const scrollIntoView = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function(options) {
+        window.scrollOptions.push(options);
+        return scrollIntoView.call(this, options);
+      };
+      const gl = WebGLRenderingContext.prototype;
+      const locations = new WeakSet();
+      const getLocation = gl.getUniformLocation;
+      const setFloat = gl.uniform1f;
+      gl.getUniformLocation = function(program, name) {
+        const location = getLocation.call(this, program, name);
+        if (name === 'iTime' && location) locations.add(location);
+        return location;
+      };
+      gl.uniform1f = function(location, value) {
+        if (location && locations.has(location)) window.rayTimes.push(value);
+        return setFloat.call(this, location, value);
+      };
+    });
+    await reducedPage.goto(base, { waitUntil: 'domcontentloaded' });
+    await reducedPage.waitForFunction(() => window.rayTimes.length >= 2, null, { timeout: 10000 });
+    const rayTimes = await reducedPage.evaluate(() => window.rayTimes.slice(0, 2));
+    assert.equal(rayTimes[0], rayTimes[1], 'light rays should stay still with reduced motion');
+    await reducedPage.locator('[data-scroll-target="projects"]').click();
+    await reducedPage.waitForFunction(() => window.scrollOptions.length > 0);
+    assert.equal((await reducedPage.evaluate(() => window.scrollOptions.at(-1))).behavior, 'auto');
+    await reducedPage.locator('#tilted-card').scrollIntoViewIfNeeded();
+    await reducedPage.locator('#tilted-card').hover();
+    assert.equal(await reducedPage.locator('#tilted-card-inner').evaluate(el => getComputedStyle(el).transform), 'none');
+    assert.equal(await reducedPage.locator('#tilted-card-glow').evaluate(el => getComputedStyle(el).animationName), 'none');
+    await reduced.close();
     const page = await browser.newPage();
     await page.route('**/api/contact', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, message: 'Test success' }) }));
     await page.goto(base, { waitUntil: 'domcontentloaded' });
