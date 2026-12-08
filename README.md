@@ -35,7 +35,7 @@
 
 <div align="center">
 
-| **Profile Visits:** | <img src="https://komarev.com/ghpvc/?username=darshan-gowdaa&label=Profile%20views&color=0e75b6" alt="Profile views" /> |
+| **Profile Visits:** | <img src="https://count.getloli.com/@:Darshan-Gowdaa?theme=minecraft&padding=5&scale=0.8&align=center&pixelated=1&darkmode=auto" alt="Profile views" /> |
 |---|---|
 
 </div>
