@@ -55,9 +55,9 @@
 
 ###
 
-![hero_section](docs/readme/hero.gif)
-![about_section](docs/readme/about.gif)
-![skills_section](docs/readme/skills.gif)
-![projects_section](docs/readme/projects.gif)
-![certifications_section](docs/readme/certifications.gif)
-![contact_section](docs/readme/contact.gif)
+![hero_section](https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/main/docs/readme/hero.gif)
+![about_section](https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/main/docs/readme/about.gif)
+![skills_section](https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/main/docs/readme/skills.gif)
+![projects_section](https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/main/docs/readme/projects.gif)
+![certifications_section](https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/main/docs/readme/certifications.gif)
+![contact_section](https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/main/docs/readme/contact.gif)
