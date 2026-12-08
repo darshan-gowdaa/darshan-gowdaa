@@ -55,9 +55,9 @@
 
 ###
 
-![hero_section](https://github.com/user-attachments/assets/70ed7398-385d-424b-8d81-58c8e0c21424)
-![about_section](https://github.com/user-attachments/assets/2f155c1c-0781-4116-a979-8d1dbafff12a)
-![skills_section](https://github.com/user-attachments/assets/67c038b2-5330-4dd0-a908-546f54f8ef9b)
-![projects_section](https://github.com/user-attachments/assets/8f6c6871-8fcc-4d20-a8fe-9007fb519ed8)
-![certifications_section](https://github.com/user-attachments/assets/eaeb59fb-feef-4562-9c7e-db10ddeece99)
-![contact_section](https://github.com/user-attachments/assets/d369ec72-1324-4a23-aecc-2966c60e87d6)
+![hero_section](https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/main/docs/readme/hero.gif)
+![about_section](https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/main/docs/readme/about.gif)
+![skills_section](https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/main/docs/readme/skills.gif)
+![projects_section](https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/main/docs/readme/projects.gif)
+![certifications_section](https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/main/docs/readme/certifications.gif)
+![contact_section](https://raw.githubusercontent.com/darshan-gowdaa/darshan-gowdaa/main/docs/readme/contact.gif)
