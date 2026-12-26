@@ -1,10 +1,10 @@
 # Darshan Gowda G S — Full-Stack Developer & Data Analytics Portfolio
 
-> Personal portfolio website of Darshan Gowda G S, a Full-Stack Developer and Data Analytics postgraduate student based in Bengaluru, India. This is a single-page React application showcasing professional experience, technical projects, skills, certifications, and contact information. The site is hosted on Vercel at https://darshan-gowdaa.tech and built with React 19, Vite, Tailwind CSS, GSAP, Framer Motion, and Three.js.
+> Personal portfolio website of Darshan Gowda G S, a Full-Stack Developer and Data Analytics postgraduate student based in Bengaluru, India. Built with Next.js 16, React 19, Tailwind CSS 4, Motion, OGL, Lenis, and a shared Rust workspace (`portfolio-core`, `portfolio-server`, `portfolio-wasm`), hosted on Vercel at https://www.darshan-gowdaa.tech.
 
-- This portfolio is a single-page application (SPA) — all content is rendered client-side within one route
-- The site uses a dark theme with glassmorphism design, liquid ether WebGL background, and scroll-triggered animations
-- Sections: Hero, About, Skills, Experience, Projects, Certifications, Contact
+- Portfolio content is defined in Rust (`rust/portfolio-core/src/data.rs`) and synced into the Next.js frontend
+- The site uses a dark theme with glassmorphism design, OGL WebGL effects, smooth Lenis scrolling, and scroll-triggered animations
+- Sections: Home, About, Skills, Experience, Projects, Certifications, Contact
 - Contact form is powered by EmailJS for direct email delivery
 - The owner is open to new opportunities and collaborations
 
@@ -38,16 +38,24 @@
 
 ## Projects
 
+- [SplitStay](https://splitstay-rouge.vercel.app): A shared flat expense splitter, chore rotation, shopping list, and UPI proof tracker built with MERN, Next.js 16, and Material 3 Expressive. [Source code](https://github.com/darshan-gowdaa/SplitStay)
+- [Calculator-rs](https://github.com/darshan-gowdaa/Calculator-rs/releases/latest): A fast, offline-first desktop calculator built in Rust with GPUI, featuring Material 3 Expressive theming, Math Notes, graphing, and cross-platform builds. [Source code](https://github.com/darshan-gowdaa/Calculator-rs)
+- [AeroSmelter](https://aero-smelter.vercel.app): An aviation Medallion Lakehouse built on Azure ADF, Databricks, and Synapse with a Kimball star schema, Power BI reporting, and a Next.js 16 executive operations dashboard. [Source code](https://github.com/darshan-gowdaa/aero-smelter)
 - [MeetMaxxing](https://meetmaxxing.vercel.app/about): A Multi-Agent AI Meeting Copilot transforming online meetings into intelligent, collaborative experiences through modular AI agents, semantic memory, and real-time assistance. [Source code](https://github.com/darshan-gowdaa/MeetMaxxing)
+- [DeepFake Detection (rPPG)](https://github.com/darshan-gowdaa/DeepFake-Detection-rPPG): A forensic deepfake video detector analyzing rPPG blood volume pulse signals via facial ROI tracking and Bi-LSTM classification, served through a Flask web app. [Source code](https://github.com/darshan-gowdaa/DeepFake-Detection-rPPG)
 - [Speechifier](https://speech-to-text-next.vercel.app/): A privacy-first, browser-based text-to-speech app that reads PDF, DOCX, and text files locally using Web Speech API and Web Workers. [Source code](https://github.com/darshan-gowdaa/Speechifier)
-- [Stress-Lens](https://github.com/darshan-gowdaa/Stress-Lens): Anonymous Student Stress Intelligence and Workload Feedback System. A privacy-first ML platform for early detection of student overload and campus stress trends. [Source code](https://github.com/darshan-gowdaa/Stress-Lens)
-- [Axiom Pulse Clone](https://axiom-pulse-clone-gamma.vercel.app): Pixel-perfect, high-performance clone of the Axiom Trade Pulse token discovery interface. Built with Next.js 16, TypeScript, Redux Toolkit, and Tailwind CSS. Features real-time price simulations, atomic architecture, and fully responsive design. [Source code](https://github.com/darshan-gowdaa/axiom-trade-pulse-clone)
-- [Petrol Bunk Management System](https://petrol-bunk-management-system-alpha.vercel.app/): Comprehensive MERN-Stack solution for managing petrol bunk operations. Streamlines inventory tracking, sales reporting, and employee management with real-time data visualization. [Source code](https://github.com/darshan-gowdaa/petrol-bunk-management-system)
-- [Headlines Hub](https://headlineshub-react.vercel.app/): Modern news aggregator leveraging NewsAPI. Features infinite scrolling, category filtering, and responsive reading experience. Built with React and Vite. [Source code](https://github.com/darshan-gowdaa/headlinesHub-React)
-- [Zapier Interface Clone](https://darshan-gowdaa.github.io/Zapier-Clone-React/): Meticulous recreation of the Zapier Interface tab, demonstrating advanced search logic, dynamic filtering, and complex state management with React and TypeScript. [Source code](https://github.com/darshan-gowdaa/Zapier-Clone-React)
-- [Login & Dashboard Panel](https://darshan-gowdaa.github.io/Login-and-Dashboard-Vite/): Pixel-perfect admin dashboard featuring interactive charts (Recharts), user management tables, and comprehensive authentication flows. Built with Vite + JSX and Tailwind CSS. [Source code](https://github.com/darshan-gowdaa/Login-and-Dashboard-Vite)
-- [EduWorld-FullStack](https://eduworld-phi.vercel.app/): Complete education management ecosystem featuring admission portals, course administration, and an integrated AI chatbot for student enquiries. MERN Stack. [Source code](https://github.com/darshan-gowdaa/eduworld-fullstack)
-- [Expense Tracker](https://github.com/darshan-gowdaa/expense-tracker): Full-stack web application to manage finances. CRUD capabilities for tracking income/expenses. Built with PHP, MySQL, JavaScript, and Bootstrap (LAMP stack). [Demo Video](https://drive.google.com/file/d/1zOWsi7jQCVbzGqryi4eOY65X6LACZpXT/view?usp=drivesdk)
+- [Stress-Lens](https://christ-stresslens.vercel.app/): Privacy-first anonymous student stress monitoring and workload intelligence platform featuring check-ins, staff dashboards, and NLP topic modeling powered by FastAPI, Next.js, Celery, MLflow, PyTorch, and pgvector. [Source code](https://github.com/darshan-gowdaa/Stress-Lens)
+- [NoBloat TV Launcher](https://github.com/darshan-gowdaa/NoBloat-MiBox4K-TV-Launcher/releases/latest): An ultra-lightweight native Android TV launcher for Mi Box 4K (176 KB APK, <15 MB RAM) crafted in pure Java and AAPT2 with zero external dependencies. [Source code](https://github.com/darshan-gowdaa/NoBloat-MiBox4K-TV-Launcher)
+- [ScholarXtract](https://scholar-xtract.vercel.app): A Google Scholar profile scraper and analyzer supporting manual and bulk modes, proxy rotation, and CSV/XLSX export, built with React, Vite, Tailwind CSS v4, and Express. [Source code](https://github.com/darshan-gowdaa/ScholarXtract)
+- [Petrol Bunk Management System](https://petrol-bunk-management-system-alpha.vercel.app/): A comprehensive MERN-Stack solution for managing petrol bunk operations. Streamlines inventory tracking, sales reporting, and employee management with real-time data visualization. [Source code](https://github.com/darshan-gowdaa/petrol-bunk-management-system)
+- [Axiom Pulse Clone](https://axiom-pulse-clone-gamma.vercel.app): A pixel-perfect, high-performance clone of the Axiom Trade Pulse token discovery interface. Built with Next.js 16, TypeScript, Redux Toolkit, and Tailwind CSS, featuring real-time price simulations, atomic architecture, and a fully responsive design. [Source code](https://github.com/darshan-gowdaa/axiom-pulse-clone)
+- [Admin Portal Backend](https://github.com/darshan-gowdaa/admin-portal-backend-py-flask): A robust RESTful backend service built with Python and Flask, powering a full-featured admin portal with secure API routing, authentication flows, and business logic processing. [Demo Video](https://drive.google.com/file/d/1d-CmdBSWoVJl9tIseu0rKCgbN8Hsqudk/view)
+- [Headlines Hub](https://headlineshub-react.vercel.app/): Modern news aggregator leveraging NewsAPI. Features infinite scrolling, category filtering, and a responsive reading experience built with React and Vite. [Source code](https://github.com/darshan-gowdaa/headlinesHub-React)
+- [WSL Hadoop Ecosystem Installer](https://github.com/darshan-gowdaa/wsl-hadoop-installer): Automated Hadoop ecosystem installer for WSL Ubuntu (learning environment). Provides an interactive menu to install Hadoop, Spark, Kafka, Pig, Hive and Eclipse IDE. [Source code](https://github.com/darshan-gowdaa/wsl-hadoop-installer)
+- [EduWorld-FullStack](https://eduworld-phi.vercel.app/): Complete education management ecosystem featuring admission portals, course administration, and an integrated AI chatbot for student enquiries. [Source code](https://github.com/darshan-gowdaa/eduworld-fullstack)
+- [Login & Dashboard Panel](https://darshan-gowdaa.github.io/Login-and-Dashboard-Vite/): A pixel-perfect admin dashboard featuring interactive charts, user management tables, and comprehensive authentication flows. Built for scalability and responsiveness. [Source code](https://github.com/darshan-gowdaa/Login-and-Dashboard-Vite)
+- [Zapier Interface Clone](https://darshan-gowdaa.github.io/Zapier-Clone-React/): A meticulous recreation of the Zapier Interface tab, demonstrating advanced search logic, dynamic filtering, and complex state management with TypeScript. [Source code](https://github.com/darshan-gowdaa/Zapier-Clone-React)
+- [Expense Tracker](https://github.com/darshan-gowdaa/expense-tracker): A full-stack web application to manage finances. Users can track income/expenses with CRUD capabilities. Built with a responsive LAMP stack architecture. [Demo Video](https://drive.google.com/file/d/1zOWsi7jQCVbzGqryi4eOY65X6LACZpXT/view?usp=drivesdk)
 
 ## Certifications
 
@@ -63,7 +71,7 @@
 
 ## Optional
 
-- [Portfolio source code on GitHub](https://github.com/Darshan-Gowdaa/Darshan-Gowdaa): Full source code for this portfolio website (React 19, Vite 8, Tailwind CSS 4, GSAP, Framer Motion, Three.js)
-- [Resume / CV](https://darshan-gowdaa.tech/#contact): Available upon request via the contact form
-- [Sitemap](https://darshan-gowdaa.tech/sitemap.xml): XML sitemap for search engine indexing
-- [robots.txt](https://darshan-gowdaa.tech/robots.txt): Crawler access policy
+- [Portfolio source code on GitHub](https://github.com/Darshan-Gowdaa/Darshan-Gowdaa): Full source code for this portfolio website (Next.js 16, React 19, Tailwind CSS 4, Motion, OGL, Lenis, Rust)
+- [Resume / CV](https://www.darshan-gowdaa.tech/#contact): Available upon request via the contact form
+- [Sitemap](https://www.darshan-gowdaa.tech/sitemap.xml): XML sitemap for search engine indexing
+- [robots.txt](https://www.darshan-gowdaa.tech/robots.txt): Crawler access policy

@@ -224,12 +224,52 @@ pub struct ProjectItem {
 
 pub const PROJECTS: &[ProjectItem] = &[
     ProjectItem {
+        title: "SplitStay",
+        description: "A shared flat expense splitter, chore rotation, shopping list, and UPI proof tracker built with MERN, Next.js 16, and Material 3 Expressive.",
+        tags: &["Next.js 16", "MERN Stack", "Material 3", "UPI"],
+        image_path: "/assets/splitstay-thumbnail.avif",
+        github_link: Some("https://github.com/darshan-gowdaa/SplitStay"),
+        live_link: Some("https://splitstay-rouge.vercel.app"),
+        demo_video: None,
+        is_vignette: false,
+    },
+    ProjectItem {
+        title: "Calculator-rs",
+        description: "A fast, offline-first desktop calculator built in Rust with GPUI, featuring Material 3 Expressive theming, Math Notes, graphing, and cross-platform builds.",
+        tags: &["Rust", "GPUI", "Material 3", "Desktop App"],
+        image_path: "/assets/calculator-rs-thumbnail.avif",
+        github_link: Some("https://github.com/darshan-gowdaa/Calculator-rs"),
+        live_link: Some("https://github.com/darshan-gowdaa/Calculator-rs/releases/latest"),
+        demo_video: None,
+        is_vignette: false,
+    },
+    ProjectItem {
+        title: "AeroSmelter",
+        description: "An aviation Medallion Lakehouse built on Azure ADF, Databricks, and Synapse with a Kimball star schema, Power BI reporting, and a Next.js 16 executive operations dashboard.",
+        tags: &["Azure", "Databricks", "Power BI", "Next.js 16"],
+        image_path: "/assets/aero-smelter-thumbnail.avif",
+        github_link: Some("https://github.com/darshan-gowdaa/aero-smelter"),
+        live_link: Some("https://aero-smelter.vercel.app"),
+        demo_video: None,
+        is_vignette: false,
+    },
+    ProjectItem {
         title: "MeetMaxxing",
         description: "A Multi-Agent AI Meeting Copilot transforming online meetings into intelligent, collaborative experiences through modular AI agents, semantic memory, and real-time assistance.",
         tags: &["React", "Next.js", "Python", "FastAPI", "AI Agents"],
         image_path: "/assets/MeetMaxxing-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/MeetMaxxing"),
         live_link: Some("https://meetmaxxing.vercel.app/about"),
+        demo_video: None,
+        is_vignette: false,
+    },
+    ProjectItem {
+        title: "DeepFake Detection (rPPG)",
+        description: "A forensic deepfake video detector analyzing rPPG blood volume pulse signals via facial ROI tracking and Bi-LSTM classification, served through a Flask web app.",
+        tags: &["Python", "TensorFlow", "OpenCV", "rPPG", "Flask"],
+        image_path: "/assets/deepfake-rppg-thumbnail.avif",
+        github_link: Some("https://github.com/darshan-gowdaa/DeepFake-Detection-rPPG"),
+        live_link: None,
         demo_video: None,
         is_vignette: false,
     },
@@ -245,11 +285,31 @@ pub const PROJECTS: &[ProjectItem] = &[
     },
     ProjectItem {
         title: "Stress-Lens",
-        description: "Anonymous Student Stress Intelligence and Workload Feedback System. A privacy-first ML platform for early detection of student overload and campus stress trends.",
-        tags: &["Python", "FastAPI", "Next.js", "Machine Learning"],
-        image_path: "/assets/login-dashboard-thumbnail.avif",
+        description: "Privacy-first anonymous student stress monitoring and workload intelligence platform featuring check-ins, staff dashboards, and NLP topic modeling powered by FastAPI, Next.js, Celery, MLflow, PyTorch, and pgvector.",
+        tags: &["FastAPI", "Next.js", "PyTorch", "pgvector", "MLflow"],
+        image_path: "/assets/stress-lens-thumbnail.avif",
         github_link: Some("https://github.com/darshan-gowdaa/Stress-Lens"),
-        live_link: None,
+        live_link: Some("https://christ-stresslens.vercel.app/"),
+        demo_video: None,
+        is_vignette: false,
+    },
+    ProjectItem {
+        title: "NoBloat TV Launcher",
+        description: "An ultra-lightweight native Android TV launcher for Mi Box 4K (176 KB APK, <15 MB RAM) crafted in pure Java and AAPT2 with zero external dependencies.",
+        tags: &["Android TV", "Java", "AAPT2", "Zero Dependencies"],
+        image_path: "/assets/nobloat-tv-launcher-thumbnail.avif",
+        github_link: Some("https://github.com/darshan-gowdaa/NoBloat-MiBox4K-TV-Launcher"),
+        live_link: Some("https://github.com/darshan-gowdaa/NoBloat-MiBox4K-TV-Launcher/releases/latest"),
+        demo_video: None,
+        is_vignette: false,
+    },
+    ProjectItem {
+        title: "ScholarXtract",
+        description: "A Google Scholar profile scraper and analyzer supporting manual and bulk modes, proxy rotation, and CSV/XLSX export, built with React, Vite, Tailwind CSS v4, and Express.",
+        tags: &["React", "Express", "Cheerio", "Web Scraping"],
+        image_path: "/assets/scholar-xtract-thumbnail.avif",
+        github_link: Some("https://github.com/darshan-gowdaa/ScholarXtract"),
+        live_link: Some("https://scholar-xtract.vercel.app"),
         demo_video: None,
         is_vignette: false,
     },
@@ -268,7 +328,7 @@ pub const PROJECTS: &[ProjectItem] = &[
         description: "A pixel-perfect, high-performance clone of the Axiom Trade Pulse token discovery interface. Built with Next.js 16, TypeScript, Redux Toolkit, and Tailwind CSS, featuring real-time price simulations, atomic architecture, and a fully responsive design.",
         tags: &["Next.js 16", "TypeScript", "Redux Toolkit"],
         image_path: "/assets/axiom-pulse-clone-thumbnail.avif",
-        github_link: Some("https://github.com/darshan-gowdaa/axiom-trade-pulse-clone"),
+        github_link: Some("https://github.com/darshan-gowdaa/axiom-pulse-clone"),
         live_link: Some("https://axiom-pulse-clone-gamma.vercel.app"),
         demo_video: None,
         is_vignette: false,
@@ -403,7 +463,7 @@ mod tests {
         assert_eq!(NAV_LINKS.len(), 7);
         assert_eq!(SKILLS.len(), 15);
         assert_eq!(TIMELINE_ITEMS.len(), 3);
-        assert_eq!(PROJECTS.len(), 12);
+        assert_eq!(PROJECTS.len(), 18);
         assert_eq!(CERTIFICATIONS.len(), 2);
         assert!(PROJECTS
             .iter()
