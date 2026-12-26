@@ -18,6 +18,51 @@
   "projects": [
     {
       "demo_video": null,
+      "description": "A shared flat expense splitter, chore rotation, shopping list, and UPI proof tracker built with MERN, Next.js 16, and Material 3 Expressive.",
+      "github_link": "https://github.com/darshan-gowdaa/SplitStay",
+      "image_path": "/assets/splitstay-thumbnail.avif",
+      "is_vignette": false,
+      "live_link": "https://splitstay-rouge.vercel.app",
+      "tags": [
+        "Next.js 16",
+        "MERN Stack",
+        "Material 3",
+        "UPI"
+      ],
+      "title": "SplitStay"
+    },
+    {
+      "demo_video": null,
+      "description": "A fast, offline-first desktop calculator built in Rust with GPUI, featuring Material 3 Expressive theming, Math Notes, graphing, and cross-platform builds.",
+      "github_link": "https://github.com/darshan-gowdaa/Calculator-rs",
+      "image_path": "/assets/calculator-rs-thumbnail.avif",
+      "is_vignette": false,
+      "live_link": "https://github.com/darshan-gowdaa/Calculator-rs/releases/latest",
+      "tags": [
+        "Rust",
+        "GPUI",
+        "Material 3",
+        "Desktop App"
+      ],
+      "title": "Calculator-rs"
+    },
+    {
+      "demo_video": null,
+      "description": "An aviation Medallion Lakehouse built on Azure ADF, Databricks, and Synapse with a Kimball star schema, Power BI reporting, and a Next.js 16 executive operations dashboard.",
+      "github_link": "https://github.com/darshan-gowdaa/aero-smelter",
+      "image_path": "/assets/aero-smelter-thumbnail.avif",
+      "is_vignette": false,
+      "live_link": "https://aero-smelter.vercel.app",
+      "tags": [
+        "Azure",
+        "Databricks",
+        "Power BI",
+        "Next.js 16"
+      ],
+      "title": "AeroSmelter"
+    },
+    {
+      "demo_video": null,
       "description": "A Multi-Agent AI Meeting Copilot transforming online meetings into intelligent, collaborative experiences through modular AI agents, semantic memory, and real-time assistance.",
       "github_link": "https://github.com/darshan-gowdaa/MeetMaxxing",
       "image_path": "/assets/MeetMaxxing-thumbnail.avif",
@@ -31,6 +76,22 @@
         "AI Agents"
       ],
       "title": "MeetMaxxing"
+    },
+    {
+      "demo_video": null,
+      "description": "A forensic deepfake video detector analyzing rPPG blood volume pulse signals via facial ROI tracking and Bi-LSTM classification, served through a Flask web app.",
+      "github_link": "https://github.com/darshan-gowdaa/DeepFake-Detection-rPPG",
+      "image_path": "/assets/deepfake-rppg-thumbnail.avif",
+      "is_vignette": false,
+      "live_link": null,
+      "tags": [
+        "Python",
+        "TensorFlow",
+        "OpenCV",
+        "rPPG",
+        "Flask"
+      ],
+      "title": "DeepFake Detection (rPPG)"
     },
     {
       "demo_video": null,
@@ -48,18 +109,49 @@
     },
     {
       "demo_video": null,
-      "description": "Anonymous Student Stress Intelligence and Workload Feedback System. A privacy-first ML platform for early detection of student overload and campus stress trends.",
+      "description": "Privacy-first anonymous student stress monitoring and workload intelligence platform featuring check-ins, staff dashboards, and NLP topic modeling powered by FastAPI, Next.js, Celery, MLflow, PyTorch, and pgvector.",
       "github_link": "https://github.com/darshan-gowdaa/Stress-Lens",
-      "image_path": "/assets/login-dashboard-thumbnail.avif",
+      "image_path": "/assets/stress-lens-thumbnail.avif",
       "is_vignette": false,
-      "live_link": null,
+      "live_link": "https://christ-stresslens.vercel.app/",
       "tags": [
-        "Python",
         "FastAPI",
         "Next.js",
-        "Machine Learning"
+        "PyTorch",
+        "pgvector",
+        "MLflow"
       ],
       "title": "Stress-Lens"
+    },
+    {
+      "demo_video": null,
+      "description": "An ultra-lightweight native Android TV launcher for Mi Box 4K (176 KB APK, <15 MB RAM) crafted in pure Java and AAPT2 with zero external dependencies.",
+      "github_link": "https://github.com/darshan-gowdaa/NoBloat-MiBox4K-TV-Launcher",
+      "image_path": "/assets/nobloat-tv-launcher-thumbnail.avif",
+      "is_vignette": false,
+      "live_link": "https://github.com/darshan-gowdaa/NoBloat-MiBox4K-TV-Launcher/releases/latest",
+      "tags": [
+        "Android TV",
+        "Java",
+        "AAPT2",
+        "Zero Dependencies"
+      ],
+      "title": "NoBloat TV Launcher"
+    },
+    {
+      "demo_video": null,
+      "description": "A Google Scholar profile scraper and analyzer supporting manual and bulk modes, proxy rotation, and CSV/XLSX export, built with React, Vite, Tailwind CSS v4, and Express.",
+      "github_link": "https://github.com/darshan-gowdaa/ScholarXtract",
+      "image_path": "/assets/scholar-xtract-thumbnail.avif",
+      "is_vignette": false,
+      "live_link": "https://scholar-xtract.vercel.app",
+      "tags": [
+        "React",
+        "Express",
+        "Cheerio",
+        "Web Scraping"
+      ],
+      "title": "ScholarXtract"
     },
     {
       "demo_video": null,
@@ -78,7 +170,7 @@
     {
       "demo_video": null,
       "description": "A pixel-perfect, high-performance clone of the Axiom Trade Pulse token discovery interface. Built with Next.js 16, TypeScript, Redux Toolkit, and Tailwind CSS, featuring real-time price simulations, atomic architecture, and a fully responsive design.",
-      "github_link": "https://github.com/darshan-gowdaa/axiom-trade-pulse-clone",
+      "github_link": "https://github.com/darshan-gowdaa/axiom-pulse-clone",
       "image_path": "/assets/axiom-pulse-clone-thumbnail.avif",
       "is_vignette": false,
       "live_link": "https://axiom-pulse-clone-gamma.vercel.app",

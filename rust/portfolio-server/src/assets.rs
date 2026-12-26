@@ -24,8 +24,20 @@ pub const IMAGE_ASSETS: &[(&str, &[u8])] = &[
         include_bytes!("../../../nextjs/src/assets/admin-portal-backend-thumbnail.avif"),
     ),
     (
+        "aero-smelter-thumbnail.avif",
+        include_bytes!("../../../nextjs/src/assets/aero-smelter-thumbnail.avif"),
+    ),
+    (
         "axiom-pulse-clone-thumbnail.avif",
         include_bytes!("../../../nextjs/src/assets/axiom-pulse-clone-thumbnail.avif"),
+    ),
+    (
+        "calculator-rs-thumbnail.avif",
+        include_bytes!("../../../nextjs/src/assets/calculator-rs-thumbnail.avif"),
+    ),
+    (
+        "deepfake-rppg-thumbnail.avif",
+        include_bytes!("../../../nextjs/src/assets/deepfake-rppg-thumbnail.avif"),
     ),
     (
         "eduworld-thumbnail.avif",
@@ -44,6 +56,10 @@ pub const IMAGE_ASSETS: &[(&str, &[u8])] = &[
         include_bytes!("../../../nextjs/src/assets/login-dashboard-thumbnail.avif"),
     ),
     (
+        "nobloat-tv-launcher-thumbnail.avif",
+        include_bytes!("../../../nextjs/src/assets/nobloat-tv-launcher-thumbnail.avif"),
+    ),
+    (
         "petrol-bunk-management-thumbnail.avif",
         include_bytes!("../../../nextjs/src/assets/petrol-bunk-management-thumbnail.avif"),
     ),
@@ -52,8 +68,20 @@ pub const IMAGE_ASSETS: &[(&str, &[u8])] = &[
         include_bytes!("../../../nextjs/src/assets/profile-picture.avif"),
     ),
     (
+        "scholar-xtract-thumbnail.avif",
+        include_bytes!("../../../nextjs/src/assets/scholar-xtract-thumbnail.avif"),
+    ),
+    (
         "speechifier-thumbnail.avif",
         include_bytes!("../../../nextjs/src/assets/speechifier-thumbnail.avif"),
+    ),
+    (
+        "splitstay-thumbnail.avif",
+        include_bytes!("../../../nextjs/src/assets/splitstay-thumbnail.avif"),
+    ),
+    (
+        "stress-lens-thumbnail.avif",
+        include_bytes!("../../../nextjs/src/assets/stress-lens-thumbnail.avif"),
     ),
     (
         "wsl-hadoop-installer-thumbnail.avif",
@@ -125,4 +153,23 @@ pub fn lookup_image_asset(name: &str) -> Option<&'static [u8]> {
         .iter()
         .find(|(asset_name, _)| *asset_name == name)
         .map(|(_, bytes)| *bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::lookup_image_asset;
+    use portfolio_core::data::PROJECTS;
+
+    #[test]
+    fn all_project_images_are_embedded() {
+        for project in PROJECTS {
+            let name = project
+                .image_path
+                .strip_prefix("/assets/")
+                .unwrap_or(project.image_path);
+            let bytes = lookup_image_asset(name)
+                .unwrap_or_else(|| panic!("missing embedded image asset: {name}"));
+            assert!(!bytes.is_empty(), "empty embedded image asset: {name}");
+        }
+    }
 }
